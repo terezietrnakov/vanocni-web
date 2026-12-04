@@ -1,0 +1,517 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="seal" viewBox="0 0 100 100"><path id="sealEdge" fill="currentColor"/><circle cx="50" cy="50" r="31" fill="rgba(0,0,0,.2)" stroke="rgba(255,255,255,.22)" stroke-width="2"/><path d="M50 30l5.2 13.6 14.4.6-11.3 9 4 14-12.3-8.1-12.3 8.1 4-14-11.3-9 14.4-.6z" fill="rgba(255,225,200,.5)"/><ellipse cx="36" cy="30" rx="10" ry="5" fill="rgba(255,255,255,.22)" transform="rotate(-30 36 30)"/></symbol>
+</defs></svg>
+
+<canvas id="bgfx" aria-hidden="true"></canvas>
+
+<!-- ===== VSTUPNÍ BRÁNA ===== -->
+<div class="gate" id="gate">
+  <svg class="scene" id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04060d"/><stop offset=".55" stop-color="#0e1729"/><stop offset="1" stop-color="#1e2b45"/></linearGradient>
+      <radialGradient id="moonglow"><stop offset="0" stop-color="#f6e7b8" stop-opacity=".35"/><stop offset="1" stop-color="#f6e7b8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3756"/><stop offset="1" stop-color="#0f1626"/></linearGradient>
+      <linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111a2c"/><stop offset="1" stop-color="#070b13"/></linearGradient>
+      <radialGradient id="wglow"><stop offset="0" stop-color="#ffcf6e" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2438"/><stop offset="1" stop-color="#080b12"/></linearGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <circle cx="1410" cy="210" r="260" fill="url(#moonglow)"/>
+    <g class="moon" id="moon"><circle cx="1410" cy="210" r="58" fill="#f2e6c2"/><circle cx="1392" cy="196" r="10" fill="#e0d2a6"/><circle cx="1428" cy="228" r="7" fill="#e0d2a6"/><circle cx="1420" cy="188" r="4" fill="#e0d2a6"/></g>
+    <path d="M0 650 L150 540 L280 610 L450 480 L610 600 L760 520 L900 610 L1060 490 L1230 600 L1390 520 L1600 620 L1600 1000 L0 1000Z" fill="url(#mtn)"/>
+    <path d="M450 480 L410 512 L432 508 L450 520 L468 507 L492 514Z M1060 490 L1022 520 L1045 515 L1062 528 L1080 514 L1100 521Z M150 540 L118 566 L140 562 L152 572 L166 562 L182 566Z M1390 520 L1355 548 L1375 543 L1392 553 L1408 544 L1425 549Z" fill="#c9d4ea" opacity=".35"/>
+    <path d="M500 1000 L540 790 Q600 718 680 712 L920 708 Q1010 716 1062 790 L1110 1000Z" fill="url(#cliff)"/>
+    <path d="M552 760 Q610 712 680 710 L920 706 Q1005 714 1050 760 Q990 728 920 724 L680 728 Q610 732 552 760Z" fill="#cdd7ec" opacity=".28"/>
+    <g id="castle" fill="#080d19"></g>
+    <path d="M0 830 Q260 735 560 845 L560 1000 L0 1000Z" fill="#0a101c"/>
+    <path d="M0 830 Q260 735 560 845" fill="none" stroke="#cfd8ea" stroke-opacity=".3" stroke-width="4"/>
+    <path d="M1060 850 Q1320 742 1600 795 L1600 1000 L1060 1000Z" fill="#0a101c"/>
+    <path d="M1060 850 Q1320 742 1600 795" fill="none" stroke="#cfd8ea" stroke-opacity=".3" stroke-width="4"/>
+    <g id="trees"></g>
+    <rect y="930" width="1600" height="70" fill="url(#ground)" opacity=".9"/>
+  </svg>
+  <div class="vig"></div>
+  <div class="mist m1"></div><div class="mist m2"></div>
+  <div class="fx" id="gatefx"></div>
+  <nav class="gnav"><div class="brand">✦ Všichni doma ✦</div><div class="gside">Rodinný blázinec · <span id="gYear">2026</span></div></nav>
+  <div class="gcontent">
+    <div class="eyebrow">Zima · rodina · žádná úniková cesta</div>
+    <h1>Všichni doma<br><span>a na prášky</span></h1>
+    <p class="lead">Když se na domě rozsvítí první světýlka, začíná noc, kdy se může stát úplně cokoli. A taky se to stane.</p>
+    <button class="btn" id="enterBtn" type="button">Odemknout dveře</button>
+    <div class="signwrap"><button class="doorsign" id="doorSign" type="button" aria-label="Cedule na dveřích: Pozor! Dům není bezpečný. Klikni a odemkni."><span class="nail"></span><span class="sgt">Pozor! Dům není bezpečný.</span><span class="sgs">Hrozí: hádka, cukroví v&nbsp;obličeji, Pelíšky&nbsp;po&nbsp;sté.</span><span class="sgp">P.S. Pojištění nekryje rodinu.</span></button></div>
+  </div>
+  <div class="door l"></div><div class="door r"></div><div class="seam"></div><div class="flash"></div>
+</div>
+
+<div class="moodov papov" id="papOv" hidden role="alertdialog" aria-modal="true" aria-labelledby="papT">
+  <div class="moodbox">
+    <svg class="papsvg" viewBox="0 0 220 110" aria-hidden="true"><g transform="rotate(-8 60 60)"><ellipse cx="60" cy="62" rx="34" ry="44" fill="#7a1d1d"/><ellipse cx="60" cy="66" rx="26" ry="36" fill="#f2e6cf"/><path d="M28 50 Q60 18 92 50 L92 64 Q60 44 28 64Z" fill="#a3191f"/><circle cx="60" cy="38" r="7" fill="#fff"/></g><g transform="rotate(10 160 60)"><ellipse cx="160" cy="62" rx="34" ry="44" fill="#7a1d1d"/><ellipse cx="160" cy="66" rx="26" ry="36" fill="#f2e6cf"/><path d="M128 50 Q160 18 192 50 L192 64 Q160 44 128 64Z" fill="#a3191f"/><circle cx="160" cy="38" r="7" fill="#fff"/></g></svg>
+    <p class="kicker">Kontrola u dveří · Michal st.</p>
+    <h3 id="papT">Kde máš papuče?</h3>
+    <p class="sub">Bosky se tu nechodí. Dokud si je nedáš, dál nepůjdeš.</p>
+    <button class="btn" type="button" id="papBtn">Dát si papuče</button>
+  </div>
+</div>
+<div class="cordroom" id="cordRoom" hidden>
+  <div class="cord"><span class="string"></span><button class="pullbead" id="cordPull" type="button" aria-label="Zatáhnout za provázek a rozsvítit"></button></div>
+  <p class="cordtip">Je tu tma jako v pytli.<br><span>Zatáhni za provázek.</span></p>
+</div>
+
+<!-- ===== INTERIÉR ===== -->
+<div id="app" hidden>
+  <header class="top">
+    <a class="brand" href="#sin"><i class="bst">✦ </i>Všichni doma</a>
+    <nav aria-label="Místnosti domu" id="topNav">
+      <a href="#sin">Obývák</a><a href="#jizdni">Letový řád</a><a href="#planek">Obrana</a><a href="#posta">Ježíšek</a><a href="#sal">Pohádky</a><a href="#kabinet">Kabinet</a><a href="#kotlik">Kuchařka</a>
+    </nav>
+    <span class="huntc" id="huntc" title="Dnešní úlovky"></span>
+    <span class="inkc" id="inkc"></span>
+    <button class="lumos" id="lumos" role="switch" aria-checked="true" aria-label="Přepnout světlo: rozsvítit nebo zhasnout"><span class="l1">Rozsvítit</span><span class="l2">Zhasnout</span></button>
+    <button class="navbtn" id="navBtn" type="button" aria-expanded="false" aria-controls="topNav" aria-label="Otevřít menu"><span></span><span></span><span></span></button>
+  </header>
+
+  <div id="nox" aria-hidden="true"></div>
+  <div class="moodov" id="klidOv" hidden role="dialog" aria-modal="true" aria-labelledby="klidT">
+    <div class="moodbox">
+      <p class="kicker">Hlášení o narušení klidu</p>
+      <h3 id="klidT">Kdo narušil klid?</h3>
+      <p class="sub">Vyber viníka. Anonymní udání se přijímají, ale počítají se stejně.</p>
+      <div class="chips" id="klidWho"></div>
+      <div class="row" style="display:flex;justify-content:flex-end;margin-top:18px"><button class="link" type="button" id="klidCancel">Vlastně byl klid, omyl</button></div>
+    </div>
+  </div>
+
+
+  <div class="layout">
+  <aside class="side" id="jizdni">
+    <div class="card sched still">
+      <h3>Vánoční letový řád</h3>
+      <p class="muted" style="font-size:15px">Časy jsou orientační. Babiččiny politické debaty a Ginny v kurníku mají vždy přednost.</p>
+      <div id="sched"></div>
+      <div class="schedfoot"><button class="link" id="schedAll" type="button"></button><button class="link" id="schedPast" type="button"></button></div>
+      <details class="more">
+        <summary>Přidat do letového řádu</summary>
+        <form id="evForm" class="form-row">
+          <div class="field"><label for="evDate">Den</label><input id="evDate" type="date" required></div>
+          <div class="field"><label for="evTime">Čas</label><input id="evTime" type="time" value="16:00" required></div>
+          <div class="field" style="flex-basis:100%"><label for="evTitle">Co se bude dít</label><input id="evTitle" placeholder="Např. Výroba ozdob ze slaného těsta" required></div>
+          <div class="field"><label for="evRoom">Kde</label><select id="evRoom"></select></div>
+          <button class="btn small" type="submit">Zapsat do letového řádu</button>
+        </form>
+        <button class="link" id="evReset" type="button" style="margin-top:8px">Obnovit původní letový řád</button>
+      </details>
+    </div>
+  </aside>
+  <main>
+    <!-- SÍŇ + ODPOČET -->
+    <section class="band" id="sin">
+      <div class="wrap hall">
+        <div>
+          <div class="kicker">Obývák</div>
+          <h2>Vítej doma. Nikdo tě nečekal.</h2>
+          <p class="lead2">Svíčky hoří, babička nadává na vládu a tvrdí, že tohle jsou její poslední Vánoce (desátý rok v řadě). Podle Ester nic není hotové a Michal u televize rozhodně nespí. Dvě pevnosti, jedna rodina, nula klidu. Protože klid se u nás nenosí.<br>A na Vánoce už vůbec!</p>
+          <div class="next" id="nextEv"><small>Nejbližší událost</small><b>Načítám plánek…</b></div>
+        </div>
+        <div class="card" id="cdCard">
+          <p class="kicker">Rodinné přesýpací hodiny</p>
+          <div class="hgbox" style="margin-top:14px">
+            <div class="hgfig">
+              <svg viewBox="0 0 200 300" aria-hidden="true">
+                <defs>
+                  <clipPath id="cTop"><path d="M62 36 C62 100 96 122 97 150 L103 150 C104 122 138 100 138 36 Z"/></clipPath>
+                  <clipPath id="cBot"><path d="M97 150 C96 178 62 200 62 264 L138 264 C138 200 104 178 103 150 Z"/></clipPath>
+                  <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#c99a2e"/></linearGradient>
+                  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a4a1c"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#6a4a1c"/></linearGradient>
+                </defs>
+                <rect id="sTop" x="50" y="146" width="100" height="0" fill="url(#sand)" clip-path="url(#cTop)"/>
+                <rect id="sBot" x="50" y="264" width="100" height="0" fill="url(#sand)" clip-path="url(#cBot)"/>
+                <line id="sStream" class="stream" x1="100" y1="148" x2="100" y2="262" stroke="#ffe39a" stroke-width="2"/>
+                <path d="M62 36 C62 100 96 122 97 150 C96 178 62 200 62 264 M138 36 C138 100 104 122 103 150 C104 178 138 200 138 264" fill="none" stroke="#f1dfb3" stroke-opacity=".7" stroke-width="2"/>
+                <path d="M70 46 C72 92 92 112 96 136" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>
+                <rect x="40" y="20" width="120" height="16" rx="3" fill="url(#wood)"/>
+                <rect x="40" y="264" width="120" height="16" rx="3" fill="url(#wood)"/>
+                <rect x="46" y="36" width="6" height="228" fill="#a9852c"/><rect x="148" y="36" width="6" height="228" fill="#a9852c"/>
+                <circle cx="49" cy="28" r="4" fill="#fff3c4"/><circle cx="151" cy="28" r="4" fill="#fff3c4"/><circle cx="49" cy="272" r="4" fill="#fff3c4"/><circle cx="151" cy="272" r="4" fill="#fff3c4"/>
+              </svg>
+              <div class="dust" id="dust"></div>
+            </div>
+            <div>
+              <p class="cdcap" id="cdCap">Do Štědrého dne zbývá</p>
+              <div class="cd" id="cd">
+                <div><b id="cdD">0</b><small id="cdDl">dní</small></div>
+                <div><b id="cdH">0</b><small id="cdHl">hodin</small></div>
+                <div><b id="cdM">0</b><small id="cdMl">minut</small></div>
+                <div><b id="cdS">0</b><small id="cdSl">sekund</small></div>
+              </div>
+              <p class="cdfoot" id="cdFoot"></p>
+            </div>
+          </div>
+        </div>
+        <div class="hall2">
+          <div class="next bet"><small>Sázková kancelář Ubrus</small><b>Kdo letos jako první zasere sváteční ubrus?</b><span>Loni to byla Ester. Ano, ta, co ho celý večer hlídá.</span><div class="chips" id="bet" style="margin-top:12px"></div><p class="muted" id="betRes" style="margin-top:10px;font-size:15px"></p></div>
+          <div class="next"><small>Operace ho-ho-ho</small><b>Bez tohohle to nejsou Vánoce</b><ul class="duties" id="duties"></ul></div>
+        </div>
+        <article class="card klid" id="klid">
+            <h3>Počítadlo rodinného klidu</h3>
+            <p class="sub">Dny bez hádky. Oficiálně měřeno, neoficiálně nikdy nepřekročeno.</p>
+            <div class="klidbox"><div class="klidn"><b id="klidDays">0</b><span id="klidLbl">dní klidu bez hádky</span></div>
+              <div class="klidside"><p class="sub" id="klidRec"></p><button class="btn red" type="button" id="klidReset">Začínáme znovu</button></div></div>
+            <div class="klidtab" id="klidTab"></div>
+            <div class="diplom" id="diplom" hidden></div>
+          </article>
+        <p class="tips">Tip: nahoře klikni na <b>Zhasnout</b> a posviť si baterkou na stránku. Kdo hledá, najde vzkazy, které tu po sobě rodina nechala.</p>
+        <p class="ink" data-ink="0" style="top:-30px;right:4%">Kdo čte tohle, měl by jít radši pomoct Ester.</p>
+        <p class="ink" data-ink="1" style="bottom:-50px;left:2%">Hodiny lžou. Pavel stejně začne nadávat už teď.</p>
+      </div>
+    </section>
+
+    <!-- PLÁN OBRANY DOMU -->
+    <section class="band alt" id="planek">
+      <div class="wrap" id="planWrap">
+        <div class="head">
+          <div class="kicker">Kdo je kde a kde to bolí</div>
+          <h2>Plán obrany domu</h2>
+          <div class="divider"></div>
+          <p>Dvě pevnosti, jedna rodina a spousta nástrah. Přepínej mezi Huštěnovicemi a Traplicemi a uvidíš, kdo kde zrovna (ne)dělá a kam radši nešlapat. Klikni na místnost a letový řád ti ukáže, co se tam chystá. Přísaha odhalí pravdu.</p>
+        </div>
+        <div class="oathbar">
+          <button class="btn" id="oathOn" type="button">Slavnostně přísahám, že se během svátků alespoň jednou zhroutím</button>
+          <button class="btn ghost" id="oathOff" type="button" hidden>Zhroucení odloženo na Silvestra</button>
+        </div>
+        <div class="planfull">
+          <div>
+            <div class="chips" id="houses" style="margin-bottom:14px"></div>
+            <div class="kidmap"><div class="map" id="map"></div><div id="who" hidden></div><p class="mapnote" id="mapNote">Plán mlčí. Ví o vás až moc, ale čeká na přísahu…</p></div><div class="traps" id="traps"></div>
+            <details class="more">
+              <summary>Upravit obyvatele domu</summary>
+              <p class="muted" style="font-size:14px;margin-top:6px">Jméno, místnost a tajná poznámka. Vše se ukládá v tomto prohlížeči a propíše se i do Punčochy a Čepice.</p>
+              <div class="fam" id="famEd"></div>
+              <div class="form-row"><input id="famNew" placeholder="Nový člen (třeba soused)" aria-label="Jméno nového obyvatele"><button class="btn small" id="famAdd" type="button">Přidat obyvatele</button></div>
+            </details>
+          </div>
+        </div>
+        <p class="ink" data-ink="2" style="top:10px;left:0">Mia je pod gaučem. Kristiánkovi ani slovo, je to jediný klid v domě.</p>
+        <p class="ink" data-ink="3" style="bottom:-40px;right:6%">Malvína byla viděna u sousedů. Mají tam lepší granule.</p>
+      </div>
+    </section>
+
+    <!-- DOPIS JEŽÍŠKOVI -->
+    <section class="band" id="posta">
+      <div class="wrap">
+        <div class="head">
+          <div class="kicker">Ježíšek · pošta za okno</div>
+          <h2>Dopis Ježíškovi</h2>
+          <div class="divider"></div>
+          <p>Napiš přání, vyber, jak moc ho potřebuješ, a dej dopis za okno. Ježíšek si ho vyzvedne a zapečetěná kopie zůstane v šuplíku.</p>
+        </div>
+        <div class="g2">
+          <form class="parch letter" id="letterForm" novalidate>
+            <p class="to">Milý Ježíšku,</p>
+            <div class="field"><label for="lName">Podepsán/a</label><input id="lName" maxlength="40" placeholder="Tvoje jméno"></div>
+            <div class="field" style="margin-top:16px"><label for="lText">Dopis</label><textarea id="lText" maxlength="1200" placeholder="Letos jsem byl/a skoro pořád hodný/á a moc bych si přál/a…"></textarea></div>
+            <div style="margin-top:16px"><label>Jak moc to potřebuješ</label><div class="lvls" id="lvls"></div></div>
+            <div class="send"><span class="err" id="lErr" aria-live="polite"></span><button class="btn" type="submit">Zapečetit a dát za okno</button></div>
+          </form>
+          <div class="card arch">
+            <h3>Archiv zapečetěných dopisů</h3>
+            <p class="muted" style="font-size:15px" id="archCount"></p>
+            <div class="scrolls" id="scrolls"></div>
+          </div>
+        </div>
+        <p class="ink" data-ink="4" style="top:40%;left:-1%">Ježíšek dopisy čte. Na Pavlovo „ať není pondělí“ ale nemá.</p>
+      </div>
+    </section>
+
+    <!-- PUNČOCHA -->
+    <section class="band alt" id="mesec">
+      <div class="wrap">
+        <div class="head">
+          <div class="kicker">Ježíšek · sdílený seznam přání</div>
+          <h2>Bezedná vánoční punčocha</h2>
+          <div class="divider"></div>
+          <p>Co by komu udělalo radost? Když se dárku ujmeš, tajně ho zamluv. Červená vosková pečeť ostatním řekne, že už je v dobrých rukou.</p>
+        </div>
+        <div class="tabs" id="wTabs" role="tablist" aria-label="Pro koho"></div><button class="link wmore" id="wMore" type="button" hidden aria-expanded="false">Zobrazit všechny ▾</button>
+        <div class="hotrow"><button class="hotdoor" id="hotDoor" type="button" aria-label="Klika od pokoje s dárky"><svg viewBox="0 0 120 150" aria-hidden="true"><rect x="8" y="6" width="104" height="140" rx="4" fill="#3b2614" stroke="#7a5230" stroke-width="3"/><rect x="20" y="18" width="80" height="50" rx="3" fill="none" stroke="#5c3d1e" stroke-width="3"/><rect x="20" y="80" width="80" height="54" rx="3" fill="none" stroke="#5c3d1e" stroke-width="3"/><g class="hk"><rect x="72" y="62" width="18" height="40" rx="6" fill="#b9bec9"/><path d="M80 74 h-46 a7 7 0 0 0 0 14 h46z" fill="#d7dbe3"/><circle cx="81" cy="94" r="4" fill="#41454f"/></g><g class="steam"><path d="M44 58 q-6 -10 0 -20 q6 -10 0 -20"/><path d="M58 56 q-6 -10 0 -20 q6 -10 0 -20"/><path d="M30 60 q-6 -10 0 -20"/></g></svg></button><div><b>Pokoj s dárky</b><span id="hotTxt">Zamčeno. Na kliku radši nesahej.</span></div></div>
+        <p class="wsum" id="wSum"></p>
+        <div class="wishes" id="wishes"></div>
+        <div class="morerow" id="wAllRow" hidden><button class="btn ghost small" id="wAll" type="button"></button></div>
+        <details class="more">
+          <summary>Vhodit nové přání do punčochy</summary>
+          <form id="wForm" class="form-row">
+            <div class="field"><label for="wFor">Pro koho</label><select id="wFor"></select></div>
+            <div class="field" style="flex-grow:2"><label for="wText">Přání</label><input id="wText" maxlength="80" placeholder="Např. Teplé papuče s ušima" required></div>
+            <div class="field" style="flex-grow:2"><label for="wNote">Poznámka (velikost, barva, obchod)</label><input id="wNote" maxlength="120" placeholder="Nepovinné"></div>
+            <button class="btn small" type="submit">Vhodit do punčochy</button>
+          </form>
+        </details>
+        <p class="ink" data-ink="5" style="top:0;right:0">Baltazar ví, kde jsou dárky. Některé už ochutnal.</p>
+      </div>
+    </section>
+
+    <!-- VELKÝ SÁL -->
+    <section class="band" id="sal">
+      <div class="wrap">
+        <div class="head">
+          <div class="kicker">Televizní a filmový program</div>
+          <h2>Velký sál pohádek</h2>
+          <div class="divider"></div>
+          <p>Vyber podle nálady a hvězdičkou označ, na co se celá rodina podívá. Čas vysílání si ohlídejte v programu, tady plánujeme, co pustíme.</p>
+        </div>
+        <div class="salbar">
+          <div class="chips" id="moods" role="group" aria-label="Filtrovat podle nálady"></div>
+          <span class="muted" id="salCount"></span>
+        </div>
+        <div class="films" id="films"></div>
+        <div class="morerow"><button class="btn ghost small" id="salMore" type="button"></button></div>
+        <div class="prog" id="prog"></div>
+        <details class="more">
+          <summary>Přidat vlastní pohádku nebo film</summary>
+          <form id="fForm" class="form-row">
+            <div class="field" style="flex-grow:2"><label for="fTitle">Název</label><input id="fTitle" maxlength="70" required placeholder="Např. Sněhová královna"></div>
+            <div class="field"><label for="fYear">Rok</label><input id="fYear" inputmode="numeric" maxlength="4" placeholder="1990"></div>
+            <div class="field"><label for="fMood">Nálada</label><select id="fMood"><option>Klasika</option><option>Komedie</option><option>Pohádková</option></select></div>
+            <button class="btn small" type="submit">Přidat do sálu</button>
+          </form>
+        </details>
+        <p class="ink" data-ink="6" style="bottom:-46px;left:4%">U pohádky nikdo nespí. Zeptej se Michala.</p>
+      </div>
+    </section>
+
+
+    <!-- KABINET KURIOZIT -->
+    <section class="band alt" id="kabinet">
+      <div class="wrap">
+        <div class="head">
+          <div class="kicker">Měřeno, váženo, zdokumentováno</div>
+          <h2>Kabinet rodinných kuriozit</h2>
+          <div class="divider"></div>
+          <p>Vědecká sbírka toho, co dělá naši rodinu naší rodinou. Data jsou přesná, závěry neradostné. Spory tu rozsuzuje losovací čepice.</p>
+        </div>
+        <div class="chips kabtabs" id="kabTabs" role="tablist" aria-label="Oddělení kabinetu">
+          <button class="chip" type="button" role="tab" data-k="porad">📋 Pořádek</button><button class="chip" type="button" role="tab" data-k="cepice">🎅 Losovací čepice</button><button class="chip" type="button" role="tab" data-k="zvirata">🐾 Zvířata</button><button class="chip" type="button" role="tab" data-k="blbosti">🍿 Pobav se na cizí účet</button>
+        </div>
+        <div class="kab" id="kab">
+          <div class="hatpanel g2 even" data-k="cepice" style="align-items:center">
+          <div>
+            <div class="parch bubble" id="bubble">Na co se chceš zeptat? Vyber otázku, nebo na mě klikni.</div>
+            <div class="hatstage">
+              <svg class="hat" id="hat" viewBox="0 0 300 260" role="button" tabindex="0" aria-label="Losovací čepice, klikni pro náhodnou otázku">
+                <defs>
+                  <linearGradient id="hatg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d23a32"/><stop offset="1" stop-color="#6e1414"/></linearGradient>
+                  <radialGradient id="pom" cx=".35" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d4c7"/></radialGradient>
+                </defs>
+                <ellipse cx="150" cy="238" rx="120" ry="12" fill="#000" opacity=".45"/>
+                <g class="tip"><path d="M62 204 C70 132 112 70 170 50 C214 36 252 60 258 104 C236 86 206 86 192 106 C178 128 186 168 238 204 Z" fill="url(#hatg)"/>
+                <path d="M100 150 C120 110 150 80 178 68" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="258" cy="110" r="22" fill="url(#pom)"/><circle cx="250" cy="102" r="5" fill="#fff" opacity=".8"/></g>
+                <path d="M44 200 C100 184 200 184 256 200 L258 230 C200 216 100 216 42 230 Z" fill="#f2eee4"/>
+                <path d="M60 206 q8-6 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="#cfc8b8" stroke-width="2" opacity=".7"/>
+              </svg>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Na co se čepice zeptáš?</h3>
+            <div class="hatbtns">
+              <button class="btn" type="button" data-q="film">Jakou pohádku pustit?</button>
+              <button class="btn" type="button" data-q="task">Kdo dostane jaký úkol?</button>
+              <button class="btn" type="button" data-q="cookie">Jaké cukroví sníst?</button>
+              <button class="btn ghost" type="button" data-q="any">Překvap mě</button>
+            </div>
+            <div class="hatlog"><span>Poslední ortely čepice:</span><ul id="hatLog"><li>Zatím žádné. Čepice si teprve rovná bambuli.</li></ul></div>
+          </div>
+        </div>
+          <article class="card wide" data-k="porad">
+            <h3>Co je třeba stihnout</h3>
+            <p class="sub">Vánoční úkolník. Losuje se, co je potřeba stihnout a kdo to splní. Odvolání se nepřijímá.</p>
+            <div class="tv" id="tv">Úkolník čeká. Vánoce ne.</div>
+            <div class="row"><button class="btn" type="button" id="news">Co je třeba stihnout?</button><span class="sub" id="newsN"></span></div>
+          </article>
+          <article class="card wide" data-k="porad">
+            <h3>Výzva dne</h3>
+            <p class="sub">Každý den nová. Splň ji a přidej důkaz do Síně hanby. Fotky zůstávají jen v tomhle prohlížeči, takže tě rodina neuvidí. Zatím.</p>
+            <div class="vybox"><p class="vyt" id="vyText"></p><p class="sub" id="vyDone"></p>
+              <div class="row"><label class="btn" for="vyFile">Přidat fotku jako důkaz</label><input id="vyFile" type="file" accept="image/*" hidden><button class="btn ghost small" type="button" id="vyOk">Splněno bez důkazu</button></div></div>
+            <div class="vygal" id="vyGal"></div>
+          </article>
+          <article class="card wide" data-k="porad">
+            <h3>Jsou všichni?</h3>
+            <p class="sub">Povinné počítání hlav před odjezdem. Odškrtej každého, koho vidíš na vlastní oči. Statisticky vždycky někdo chybí.</p>
+            <div class="chips headc" id="heads"></div>
+            <div class="row"><button class="btn" type="button" id="goBtn">Můžeme vyrazit?</button><button class="link" type="button" id="headReset">Počítat znovu</button><span class="sub" id="goN"></span></div>
+            <p class="mood" style="text-align:left;font-size:20px" id="goMsg"></p>
+          </article>
+          <div class="whopick" data-k="blbosti">
+            <p class="kicker">Na čí účet se chceš pobavit?</p>
+            <div class="chips" id="whoPick" role="group" aria-label="Na čí účet se chceš pobavit"></div>
+          </div>
+          <article class="card wide" data-k="blbosti" data-who="all">
+            <h3>Kometa přání</h3>
+            <p class="sub">Nad domem právě letí vánoční kometa. Vyber, komu má splnit přání, a vypusť ji. Kometa vidí, po čem kdo touží. A pak to stejně nesplní.</p>
+            <select id="kmWho" aria-label="Komu má kometa splnit přání"></select>
+            <div class="kmsky" id="kmSky" aria-live="polite"><span class="kmstars"></span><p class="kmtext" id="kmText">Obloha čeká. Kometa se nudí.</p></div>
+            <button class="btn" type="button" id="kmBtn">☄️ Vypustit kometu</button>
+          </article>
+          <article class="card wide" data-k="blbosti" data-who="ester">
+            <h3>Zašpiň ubrus anonymně a beztrestně</h3>
+            <p class="sub">Vyber zbraň a klikni na ubrus. Nikdo se nic nedozví. Sázková kancelář krčí rameny.</p>
+            <div class="chips" id="stainPick"></div>
+            <div class="cloth" id="cloth" role="button" tabindex="0" aria-label="Sváteční ubrus, klikni pro skvrnu"><div class="cloth-in" id="clothIn"></div></div>
+            <div class="row" style="justify-content:space-between"><span class="sub" id="stainN"></span><button class="link" type="button" id="wash">Vyprat (Ester to stejně pozná)</button></div>
+          </article>
+          <article class="card wide" data-k="blbosti" data-who="michal">
+            <h3>Superman detektor</h3>
+            <p class="sub">Michal st. leží u televize v poloze supermana. Prý nespí. Zkus mu ale přepnout program.</p>
+<div class="illus sup" id="sup">
+              <img src="@@IMG:couch@@" alt="Michal st. leží na gauči u televize" width="739" height="492" decoding="async">
+              <span class="tvch" id="tvCh">ČT24</span>
+              <span class="zz z1">z</span><span class="zz z2">z</span><span class="zz z3">Z</span>
+            </div>
+            <div class="babi" id="supOut">(Ozývá se tiché vrnění. To je určitě lednice.)</div>
+            <p class="ear" id="supDb"></p>
+            <div class="row"><button class="btn" type="button" id="supBtn">Spíš?</button><button class="btn ghost" type="button" id="remote">Sáhnout na ovladač</button></div>
+          </article>
+          <article class="card wide xbx" data-k="blbosti" data-who="michalml">
+            <h3>Odlepit Michala ml. od židle a vypnout mu Xbox</h3>
+            <p class="sub">Michal ml. srostl se sedacím vakem. Tahej, dokud ho neodlepíš, a pak mu vypni Xbox. Statisticky se to zatím nikomu nepovedlo.</p>
+            <div class="xbxstage">
+<div class="illus xbxsvg" id="xbxSvg">
+                <span class="xglow"></span>
+                <img class="xmon" src="@@IMG:mon@@" alt="" width="250" height="365" decoding="async">
+                <img class="xman" src="@@IMG:kid@@" alt="Michal ml. na sedacím vaku s ovladačem" width="394" height="439" decoding="async">
+              </div>
+              <div class="parch bubble xbub" id="xbxBub">„Neruš, hraju.“</div>
+            </div>
+            <div class="xbar"><span id="xbxBar"></span></div>
+            <div class="row" style="justify-content:space-between"><span class="sub" id="xbxPct">Odlepeno: 0 %</span><span class="sub" id="xbxN"></span></div>
+            <div class="row"><button class="btn" type="button" id="xbxTug">Táhnout od židle</button><button class="btn red" type="button" id="xbxOff">Vypnout Xbox</button></div>
+          </article>
+          <article class="card wide" data-k="blbosti" data-who="katerina">
+            <h3>Kateřinin parkovací simulátor</h3>
+            <p class="sub">Parkoviště u Kauflandu, předvánoční špička. Klikni na volné místo a Kateřina zaparkuje. Výsledek je pokaždé stejný.</p>
+            <svg class="park" id="park" viewBox="0 0 400 210" role="img" aria-label="Parkoviště u Kauflandu"></svg>
+            <div class="row" style="justify-content:space-between"><span class="sub" id="parkN"></span><button class="btn ghost small" type="button" id="parkAgain">Vyjet a zkusit to znovu</button></div>
+          </article>
+          <article class="card wide pav" data-k="blbosti" data-who="pavel">
+            <h3>Zpříjemni Pavlovi vstávání</h3>
+            <p class="sub">Pavel má volno a spí. To se přece nemůže nechat jen tak. Vyber, čím mu zpříjemníš ráno.</p>
+            <div class="illus pavst" id="pavSt">
+              <img src="@@IMG:bed@@" alt="Pavel spí v posteli" width="631" height="440" decoding="async">
+              <span class="zz z1">z</span><span class="zz z2">z</span><span class="zz z3">Z</span>
+              <span class="onom" id="pavOn" aria-hidden="true"></span>
+            </div>
+            <div class="babi" id="pavOut">(Pavel spí. Zatím.)</div>
+            <div class="xbar"><span id="pavBar"></span></div>
+            <p class="sub" id="pavN"></p>
+            <div class="pavbtns" id="pavBtns"></div>
+          </article>
+          <article class="card wide" data-k="blbosti" data-who="terezie">
+            <h3>Hřbitov rozdělaných projektů</h3>
+            <p class="sub">Tady odpočívají Tereziiny projekty. Začaté s velkou vervou, opuštěné v tichosti. Každý člen rodiny smí vykopat jeden hrob. Kdo ví, třeba se z hřbitova jednou stane studnice nápadů.</p>
+            <div class="gstat"><span>Pohřbeno: <b id="gCount">0</b></span><span>Dokončeno: <b>0</b></span><span class="muted" id="gNote">Statistika se nemění od roku 2009.</span></div>
+            <div class="graves" id="graves"></div>
+            <form class="gform" id="gForm" autocomplete="off">
+              <select id="gWho" aria-label="Kdo kope hrob"></select>
+              <input id="gName" maxlength="60" placeholder="Název projektu (třeba Pletená šála)" aria-label="Název projektu" required>
+              <input id="gEpi" maxlength="80" placeholder="Náhrobní nápis (nepovinné)" aria-label="Náhrobní nápis">
+              <button class="btn" type="submit">Pohřbít</button>
+            </form>
+            <p class="ear" id="gMsg" aria-live="polite"></p>
+          </article>
+          <article class="card" data-k="zvirata">
+            <h3>Baltazarův veterinární účet</h3>
+            <p class="sub">Granule za 2 000 Kč měsíčně, od 1. ledna. Plus úklid po každém zvracení.</p>
+            <div class="big" id="balt">0 Kč</div>
+            <p class="sub" id="baltSub"></p>
+            <div class="row"><button class="btn red small" type="button" id="puke">Zase se zblil</button><span class="sub" id="pukeN"></span></div>
+          </article>
+          <article class="card" data-k="zvirata">
+            <h3>Ginnyin seznam obětí</h3>
+            <p class="sub">Oficiální evidence. Počáteční stav je rodinný odhad, protože počítat se přestalo.</p>
+            <ul class="vict" id="vict"></ul>
+            <p class="sub" id="broth"></p>
+          </article>
+          <article class="card" data-k="zvirata">
+            <h3>Kde je Malvína?</h3>
+            <p class="sub">Občas se mihne v rohu obrazovky. Kdo ji stihne chytit, dostane odznak. Ne, pohladit ji nestihneš.</p>
+            <div id="malv"></div>
+            <div class="row"><button class="btn ghost small" type="button" id="callMalv">Zavolat Malvínu</button></div>
+          </article>
+          <article class="card" data-k="zvirata">
+            <h3>Hledač Mii</h3>
+            <p class="sub">Mia je schovaná někde na téhle stránce. Kristiánek bez ní nikam nepojede. Pomoz mu.</p>
+            <div id="miaInfo"></div>
+            <div class="row"><button class="btn ghost small" type="button" id="miaHide">Schovat Miu znovu</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- KUCHAŘKA -->
+    <section class="band" id="kotlik">
+      <div class="wrap">
+        <div class="head">
+          <div class="kicker">Recepty a jejich následky</div>
+          <h2>Rodinná kuchařka</h2>
+          <div class="divider"></div>
+          <p>Přesný recept s gramy pro babičku, která chce mít jistotu. A druhá verze: jak to u nás v kuchyni doopravdy probíhá.</p>
+        </div>
+        <div class="potbar">
+          <div class="chips" id="rTabs" role="group" aria-label="Recept"></div>
+          <div class="mode" role="group" aria-label="Režim receptu"><button type="button" id="mMagic" aria-pressed="true">Jak to u nás chodí</button><button type="button" id="mMuggle" aria-pressed="false">Přesný recept</button></div>
+        </div>
+        <div class="card still" style="margin-top:18px"><div class="recipe" id="recipe"></div></div>
+        <p class="ink" data-ink="7" style="top:-20px;left:30%">Babička prášky nevzala. Klidně jí to řekni ty.</p>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <footer>
+    <div class="krb" id="krb"><div class="krbwrap" id="krbWrap"><svg class="krbsvg" viewBox="0 0 240 214" aria-hidden="true">
+        <defs><radialGradient id="krbEye" cx=".5" cy=".6"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#ff9f2a"/><stop offset="1" stop-color="#c2410c"/></radialGradient>
+        <linearGradient id="krbFl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffb02e"/><stop offset=".8" stop-color="#e8541c"/><stop offset="1" stop-color="#a3191f" stop-opacity="0"/></linearGradient>
+        <clipPath id="krbMouth"><path d="M78 182 Q120 160 162 182 L162 198 L78 198Z"/></clipPath></defs>
+        <rect x="78" y="0" width="84" height="44" fill="#0d0a08" stroke="#d4af3740"/>
+        <rect x="18" y="40" width="204" height="14" rx="2" fill="#1f1712" stroke="#d4af3766"/>
+        <rect x="32" y="54" width="176" height="144" fill="#120d0a" stroke="#d4af3740"/>
+        <g stroke="#2a1e15" stroke-width="1.5"><path d="M32 78H70M170 78H208M32 102H64M176 102H208M32 126H62M178 126H208M32 150H62M178 150H208M32 174H62M178 174H208M50 54V78M190 54V78M48 102V126M192 102V126M46 150V174M194 150V174"/></g>
+        <path class="krbbox" d="M64 198 V124 Q64 86 120 86 Q176 86 176 124 V198Z" fill="#050302"/>
+        <path class="brow" d="M80 106 L114 120" stroke="#1f1712" stroke-width="9" stroke-linecap="round"/><path class="brow" d="M160 106 L126 120" stroke="#1f1712" stroke-width="9" stroke-linecap="round"/>
+        <path class="eye" d="M84 122 L113 130 Q106 142 93 139 Q85 134 84 122Z" fill="url(#krbEye)"/><path class="eye" d="M156 122 L127 130 Q134 142 147 139 Q155 134 156 122Z" fill="url(#krbEye)"/>
+        <g clip-path="url(#krbMouth)"><rect x="78" y="160" width="84" height="40" fill="#1a0703"/><g class="flames"><path d="M82 200 C80 186 90 182 88 170 C96 178 98 186 100 180 C102 172 108 168 108 160 C116 172 116 182 120 176 C124 168 128 166 130 158 C136 170 134 182 140 178 C144 174 146 170 148 166 C154 178 160 186 158 200Z" fill="url(#krbFl)"/></g></g>
+        <g fill="#1f1712"><rect x="86" y="170" width="5" height="28"/><rect x="100" y="166" width="5" height="32"/><rect x="114" y="164" width="5" height="34"/><rect x="128" y="165" width="5" height="33"/><rect x="142" y="168" width="5" height="30"/><rect x="155" y="174" width="4" height="24"/></g>
+        <rect x="10" y="198" width="220" height="14" rx="2" fill="#1f1712" stroke="#d4af3766"/>
+      </svg><div class="sparks" id="sparks"></div></div>
+      <button class="btn red" type="button" id="krbShut">Sklapni hubu</button></div>
+    <p class="fnote">Žádné zvíře nebylo při výrobě webu zraněno. Kromě slepic.<br>Sponzoři tohoto webu: slepice a Ginny.<br>✦ &nbsp; Všichni doma a na prášky <span id="fYear2">2026</span> &nbsp; ✦</p>
+    <div class="fl"><button class="link" id="toGate" type="button">Vrátit se ke dveřím</button><button class="link" id="wipe" type="button">Zapomenout úplně všechno <small class="spec">(specialita Terezie)</small></button></div>
+  </footer>
+</div>
+
+<!-- PŮDA -->
+<button id="roomBtn" type="button" aria-label="Dvířka na půdu">
+  <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M8 29V12a8 8 0 0 1 16 0v17" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 29h22" stroke="currentColor" stroke-width="1.8"/><circle cx="20" cy="19" r="1.4" fill="currentColor"/><path d="M16 3l1 2.4 2.5.2-1.9 1.6.6 2.5L16 8.4l-2.2 1.3.6-2.5-1.9-1.6 2.5-.2z" fill="currentColor"/></svg>
+</button>
+<div class="modal" id="room" hidden>
+  <div class="mbox card still" role="dialog" aria-modal="true" aria-labelledby="roomT">
+    <button class="x mclose" type="button" data-close aria-label="Zavřít">×</button>
+    <div class="kicker">Sem se chodí schovat před rodinou</div>
+    <h2 id="roomT" style="font-size:clamp(26px,4vw,38px);margin:8px 0 6px">Půda</h2>
+    <p class="lead2" style="font-size:19px">Rodinné vánoční bingo. Tohle se u nás stane. Otázka je jen kdy. Odškrtávej. Pět v řadě, sloupci nebo úhlopříčce, a máš bingo!</p>
+    <div class="bingo" id="bingo"></div>
+    <div class="bstat"><b id="bStat"></b><button class="btn ghost small" type="button" id="bReset">Nová kartička</button></div>
+  </div>
+</div>
+
+<div class="modal" id="readM" hidden>
+  <div class="mbox parch readl" role="dialog" aria-modal="true" aria-label="Dopis Ježíškovi" id="readBox"></div>
+</div>
+
+<button id="malvina" type="button" aria-label="Malvína!" tabindex="-1"><svg viewBox="0 0 100 100"><path d="M18 100 C18 62 30 44 50 44 C70 44 82 62 82 100Z" fill="#141414"/><path d="M28 50 L24 18 L42 38Z M72 50 L76 18 L58 38Z" fill="#141414"/><ellipse cx="50" cy="56" rx="26" ry="22" fill="#141414"/><ellipse cx="40" cy="54" rx="5" ry="6" fill="#ffd34d"/><ellipse cx="60" cy="54" rx="5" ry="6" fill="#ffd34d"/><ellipse cx="40" cy="55" rx="1.6" ry="5" fill="#111"/><ellipse cx="60" cy="55" rx="1.6" ry="5" fill="#111"/></svg></button>
+<button id="zofka" type="button" aria-label="Žofka"><svg viewBox="0 0 58 40"><ellipse class="leg" cx="16" cy="33" rx="5" ry="4" fill="#6f8f3a"/><ellipse class="leg b" cx="38" cy="33" rx="5" ry="4" fill="#6f8f3a"/><path d="M8 30 C8 12 20 6 28 6 C38 6 50 12 50 30Z" fill="#5b6e2a" stroke="#2f3a14" stroke-width="1.5"/><path d="M18 14 L28 10 L38 14 L36 24 L20 24Z M10 28 L18 24 M46 28 L36 24 M28 10 L28 6" fill="none" stroke="#2f3a14" stroke-width="1.3" opacity=".8"/><ellipse cx="54" cy="26" rx="6" ry="5" fill="#7d9b43"/><circle cx="56" cy="24.5" r="1.2" fill="#111"/><path d="M4 30 L0 32" stroke="#6f8f3a" stroke-width="3" stroke-linecap="round"/></svg></button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="paintcan" id="paintCan" aria-hidden="true"></div><button class="smear" id="smear" type="button" hidden aria-label="Setřít barvu ze stránky"></button>
+<canvas id="trail" aria-hidden="true"></canvas>
