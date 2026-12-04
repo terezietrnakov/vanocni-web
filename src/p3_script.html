@@ -14,6 +14,25 @@ const LS={
   wipe(){try{Object.keys(localStorage).filter(k=>k.startsWith('akm_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 };
 const uid=()=>Math.random().toString(36).slice(2,10);
+/* společná rodinná počítadla: každý má svůj řádek, sčítá se za celou rodinu */
+const ST={me:LS.get('statMe',{}),rows:LS.get('stat',[]),fns:[],
+  add(k){const m=this.me;m[k]=(m[k]||0)+1;m[k+'T']=Date.now();LS.set('statMe',m);this.sync();this.fire()},
+  seed(k,v){if((+v||0)>(this.me[k]||0)){this.me[k]=+v;LS.set('statMe',this.me)}},
+  sync(){if(!SB.me)return;let r=this.rows.find(x=>x.id===SB.me);if(!r){r={id:SB.me};this.rows.push(r)}let ch=false;
+    for(const k in this.me){const v=this.me[k];if(typeof v==='number'&&!((r[k]||0)>=v)){r[k]=v;ch=true}}if(ch)LS.set('stat',this.rows)},
+  list(){return SB.me?this.rows.filter(x=>x.id&&famKnown(x.id)):[{...this.me,id:''}]},
+  tot(k){return this.list().reduce((s,x)=>s+(x[k]||0),0)},
+  mine(k){return this.me[k]||0},
+  lead(k){return this.list().filter(x=>x.id&&x[k]>0).sort((a,b)=>b[k]-a[k])},
+  last(k){return this.list().filter(x=>x.id&&x[k+'T']).sort((a,b)=>b[k+'T']-a[k+'T'])[0]},
+  when(t){const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?`dnes v ${hm}`:`${d.getDate()}. ${d.getMonth()+1}. v ${hm}`},
+  lastTxt(k){const l=this.last(k);return l?`${famName(l.id)} (${this.when(l[k+'T'])})`:''},
+  board(k,n=3){return this.lead(k).slice(0,n).map(x=>`${famName(x.id)} ${x[k]}×`).join(', ')},
+  on(f){this.fns.push(f)},fire(){this.fns.forEach(f=>{try{f()}catch(e){}})}};
+const famKnown=id=>fam.some(f=>f.id===id);
+SB.reg.stat={mode:'list',get:()=>ST.rows,set:v=>{ST.rows=v;const r=SB.me&&v.find(x=>x.id===SB.me);
+  if(r){let ch=false;for(const k in r){if(k==='id'||k==='_t'||typeof r[k]!=='number')continue;if(!((ST.me[k]||0)>=r[k])){ST.me[k]=r[k];ch=true}}if(ch)LS.set('statMe',ST.me)}ST.fire()}};
+SB.onReady=[()=>{ST.sync();ST.fire()}];SB.onLogin=[()=>ST.fire()];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -625,19 +644,23 @@ $('#mMuggle').addEventListener('click',()=>{magic=false;LS.set('magic',false);re
 
 /* ---------- KOMNATA NEJVYŠŠÍ POTŘEBY: BINGO ---------- */
 const BINGO=['Babička sprostě nadává na politiku','Michal st. chrápe a tvrdí, že nespí','Ubrus je zasraný','Ester: „Já to nestíhám!“','Kristiánek ztratil Miu','Gumové čáry na podlaze','Ginny něco sežrala','Baltazar se zblil','Malvína se ukázala','Maybe zmizela','Pavel nadává na sníh','„Zítra musím vstávat.“','Terezie zmizela k WoWku','Michal ml. nezvedl oči od mobilu','Někdo připomene babičce prášky','Babička se vzteká kvůli práškům','Kateřina zaparkovala přes 2 místa','Kateřina odříká Pelíšky dopředu','„Příští rok už tu nebudu.“','Kristiánek něco ostříhal','Michal st. opravuje, co nebylo rozbité','Ester zjistí, že něco nemá','Baltazar žebrá u stolu','Žofka zalezla, kam nemá'];
-let bingo=LS.get('bingo3',[]);let bingoN=0;
+let bingo=LS.get('bingo3',[]),bingoS=LS.get('bingoS',[]);let bingoN=0;
+const bOn=()=>SB.me?bingoS.map(x=>x.i):bingo;
+SB.reg.bingoS={mode:'list',get:()=>bingoS,set:v=>{bingoS=v;renderBingo(true)}};SB.onLogin.push(()=>renderBingo(true));
 const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(j=>i*5+j));LINES.push([0,1,2,3,4].map(j=>j*5+i))}LINES.push([0,6,12,18,24],[4,8,12,16,20]);
 function renderBingo(fresh){
   const cells=[...BINGO.slice(0,12),'FREE',...BINGO.slice(12)];
-  const on=i=>i===12||bingo.includes(i);
+  const cur=bOn(),on=i=>i===12||cur.includes(i),by=i=>{const x=SB.me&&bingoS.find(b=>b.i===i);return x&&x.by?famName(x.by):''};
   const wins=LINES.filter(l=>l.every(on));const winSet=new Set(wins.flat());
-  $('#bingo').innerHTML=cells.map((c,i)=>i===12?`<div class="cell free${winSet.has(i)?' win':''}">Veselé Vánoce</div>`:`<button class="cell${winSet.has(i)?' win':''}" type="button" data-i="${i}" aria-pressed="${on(i)}">${esc(c)}</button>`).join('');
-  $('#bStat').textContent=wins.length?`BINGO! ×${wins.length}`:`Odškrtnuto ${bingo.length} z 24`;
+  $('#bingo').innerHTML=cells.map((c,i)=>i===12?`<div class="cell free${winSet.has(i)?' win':''}">Veselé Vánoce</div>`:`<button class="cell${winSet.has(i)?' win':''}" type="button" data-i="${i}" aria-pressed="${on(i)}">${esc(c)}${on(i)&&by(i)?`<small class="bby">${esc(by(i))}</small>`:''}</button>`).join('');
+  $('#bStat').textContent=wins.length?`BINGO! ×${wins.length}`:`Odškrtnuto ${cur.length} z 24${SB.me?' · celá rodina':''}`;
   if(!fresh&&wins.length>bingoN){const r=$('#bingo').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,140);toast(wins.length===12?'Celá kartička! Tohle jsou dokonalé české Vánoce.':'BINGO! Celá řada je tvoje. Zasloužíš si vanilkový rohlíček.')}
   bingoN=wins.length;
 }
-$('#bingo').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;bingo=bingo.includes(i)?bingo.filter(x=>x!==i):[...bingo,i];LS.set('bingo3',bingo);if(bingo.includes(i))burstEl(b,14);renderBingo()});
-$('#bReset').addEventListener('click',e=>confirm2(e.currentTarget,'Opravdu smazat?',()=>{bingo=[];LS.set('bingo3',bingo);renderBingo(true);toast('Nová kartička je připravená.')}));
+$('#bingo').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
+  if(SB.me){const has=bingoS.some(x=>x.i===i);bingoS=has?bingoS.filter(x=>x.i!==i):[...bingoS,{id:'c'+i,i,by:SB.me}];LS.set('bingoS',bingoS);if(!has)burstEl(b,14)}
+  else{bingo=bingo.includes(i)?bingo.filter(x=>x!==i):[...bingo,i];LS.set('bingo3',bingo);if(bingo.includes(i))burstEl(b,14)}renderBingo()});
+$('#bReset').addEventListener('click',e=>confirm2(e.currentTarget,'Opravdu smazat?',()=>{if(SB.me){bingoS=[];LS.set('bingoS',bingoS)}else{bingo=[];LS.set('bingo3',bingo)}renderBingo(true);toast('Nová kartička je připravená.')}));
 let lastFocus=null;
 function openModal(sel){lastFocus=document.activeElement;const m=$(sel);m.hidden=false;const f=m.querySelector('button');if(f)f.focus()}
 function closeModal(sel){$(sel).hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
@@ -647,11 +670,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal').forEach(m=>{if(!
 
 /* ---------- KABINET: CO JE TŘEBA STIHNOUT ---------- */
 const TODO=[['Zvládnout ještě jeden level hry','Terezie, Pavel, Michal ml.'],['Válčit s cukrovím','Ester a Kateřina'],['Ztratit Miu','Kristiánek'],['Chytit záchvat, protože je vánočka rozkrojená','Kristiánek'],['Zabrat dvě parkovací místa','Kateřina'],['Vyžehlit ubrus','Ester'],['Zkontrolovat, kdo nenosí papuče','Michal st.'],['Zkontrolovat a upozornit, kolik je zapnutých spotřebičů a světel','Michal st.'],['Rozpracovat další projekt a pak se na to vysrat','Terezie'],['Koupit babičce stromeček, který nechce','Kdokoliv kromě babičky'],['Nazdobit babičce stromeček, který nechce','Terezie'],['Pustit ČT24','Babička'],['Vzít si prášky','Babička'],['Upéct alespoň 30 druhů cukroví','Ester'],['Odstřihnout cedulku ze stromečku před Vánoci','Kdo si všimne'],['Rozhodnout se mezi řízkem a smažákem','Michal ml. a babička'],['Utéct co nejdál','Malvína'],['Schovat se na úplně nejdebilnější místo','Maybe a Žofka'],['Zařídit slepici do vývaru','Ginny'],['Ztratit se','Mia'],['Najít si důvod k návštěvě veteriny s příplatkem za pohotovost','Baltazar']];
-let rants=LS.get('todos',0),todoLast=-1;
-const newsN=()=>{$('#newsN').textContent=rants?`Vylosováno ${rants} ${pl(rants,'úkol','úkoly','úkolů')}. Splněno: nula.`:''};
+let rants=LS.get('todos',0),todoLast=-1;ST.seed('todo',rants);
+const newsN=()=>{const n=ST.tot('todo'),b=ST.board('todo',1);$('#newsN').textContent=n?`Vylosováno ${n} ${pl(n,'úkol','úkoly','úkolů')}. Splněno: nula.${b?` Nejvíc losuje ${b}.`:''}`:''};ST.on(newsN);
 $('#news').addEventListener('click',e=>{let k;do{k=Math.floor(Math.random()*TODO.length)}while(k===todoLast);todoLast=k;const tv=$('#tv');
   tv.innerHTML=`${esc(TODO[k][0])}<span class="who2">Splní: ${esc(TODO[k][1])}</span>`;
-  tv.classList.remove('on');void tv.offsetWidth;tv.classList.add('on');rants++;LS.set('todos',rants);newsN();burstEl(e.currentTarget,16)});
+  tv.classList.remove('on');void tv.offsetWidth;tv.classList.add('on');rants++;LS.set('todos',rants);ST.add('todo');burstEl(e.currentTarget,16)});
 newsN();
 
 
@@ -690,8 +713,9 @@ function renderHunt(){if(hunt.d!==todayK())hunt={d:todayK(),m:0,a:0};const t=tod
   $('#huntc').innerHTML=`🐈‍⬛ Malvína dnes nalezena <b>${m}×</b>, 🐱 Mia <b>${a}×</b>${lt?`<span class="hlast"> · naposledy ${esc(famName(last.id))}</span>`:''}`;$('#huntc').title=lt||'Dnešní úlovky';
   const ml=$('#malvLast');if(ml)ml.textContent=lt}
 renderHunt();
-let malv=LS.get('malv',{seen:0,caught:0});const mEl=$('#malvina');let mT=null,mShown=false;
-function renderMalv(){$('#malv').innerHTML=`<p class="sub">Spatřena ${malv.seen}×, chycena ${malv.caught}×.</p><p class="sub" id="malvLast"></p>${malv.caught?`<span class="badge2">✦ Lovec Malvíny${malv.caught>1?' ×'+malv.caught:''}</span>`:'<p class="sub">Odznak zatím nikdo nemá.</p>'}`;renderHunt()}
+let malv=LS.get('malv',{seen:0,caught:0});ST.seed('malv',malv.caught);const mEl=$('#malvina');let mT=null,mShown=false;
+function renderMalv(){const t=ST.tot('malv'),lt=ST.lastTxt('malv'),bd=ST.board('malv');$('#malv').innerHTML=`<p class="sub">${SB.me?`Celá rodina ji chytila ${t}×.`:`Chycena ${t}×.`} Ty jsi ji spatřil/a ${malv.seen}×.</p>${lt?`<p class="sub flast">Malvínu naposled našel/a: <b>${esc(lt)}</b></p>`:''}${bd&&ST.lead('malv').length>1?`<p class="sub">Lovci: ${esc(bd)}</p>`:''}<p class="sub" id="malvLast" hidden></p>${malv.caught?`<span class="badge2">✦ Lovec Malvíny${malv.caught>1?' ×'+malv.caught:''}</span>`:'<p class="sub">Odznak zatím nemáš.</p>'}`;renderHunt()}
+ST.on(renderMalv);
 function flashMalv(){if(app.hidden||document.hidden||mShown){schedMalv();return}
   const c=pick(['tl','tr','bl','br']),top=c[0]==='t',left=c[1]==='l';
   mEl.style.top=top?'90px':'auto';mEl.style.bottom=top?'auto':'0';mEl.style.left=left?'0':'auto';mEl.style.right=left?'auto':'0';
@@ -699,31 +723,33 @@ function flashMalv(){if(app.hidden||document.hidden||mShown){schedMalv();return}
   mEl.style.transform=top?'translateY(-35%) rotate(180deg)':'translateY(20%)';mEl.classList.add('show');mShown=true;malv.seen++;LS.set('malv',malv);renderMalv();
   setTimeout(()=>{mEl.style.transform=hide;mEl.classList.remove('show');mShown=false;schedMalv()},4800)}
 function schedMalv(ms){clearTimeout(mT);mT=setTimeout(flashMalv,ms??(35000+Math.random()*45000))}
-mEl.addEventListener('click',e=>{if(!mShown)return;malv.caught++;bumpHunt('m');LS.set('malv',malv);renderMalv();burst(e.clientX,e.clientY,50);toast(malv.caught===1?'Chycena! Odznak Lovec Malvíny je tvůj. Malvína už je zase pryč.':'Zase ji máš. Ona to vidí jinak.');mEl.style.transform+=' scale(.2)';mEl.classList.remove('show')});
+mEl.addEventListener('click',e=>{if(!mShown)return;malv.caught++;bumpHunt('m');LS.set('malv',malv);ST.add('malv');burst(e.clientX,e.clientY,50);toast(malv.caught===1?'Chycena! Odznak Lovec Malvíny je tvůj. Malvína už je zase pryč.':'Zase ji máš. Ona to vidí jinak.');mEl.style.transform+=' scale(.2)';mEl.classList.remove('show')});
 $('#callMalv').addEventListener('click',()=>{if(Math.random()<.3){toast('Malvína neslyší. Nebo nechce. Spíš nechce.');return}toast('Malvína možná přijde. Sleduj rohy obrazovky.');schedMalv(1500+Math.random()*3000)});
 renderMalv();schedMalv(20000);
 
 /* ---------- KABINET: MIA ---------- */
-let miaN=LS.get('mia',0);
+let miaN=LS.get('mia',0);ST.seed('mia',miaN);
 const MIA_SVG='<svg viewBox="0 0 40 40"><path d="M8 14 L6 3 L16 10Z M32 14 L34 3 L24 10Z" fill="#c49a6c"/><circle cx="20" cy="21" r="14" fill="#e2c29b" stroke="#9a7048" stroke-width="1.5"/><circle cx="15" cy="19" r="2" fill="#3a2230"/><circle cx="25" cy="19" r="2" fill="#3a2230"/><path d="M18 25 Q20 27 22 25" fill="none" stroke="#3a2230" stroke-width="1.5"/><path d="M8 23 L2 22 M8 26 L2 27 M32 23 L38 22 M32 26 L38 27" stroke="#b07285"/></svg>';
-function renderMia(){$('#miaInfo').innerHTML=`<p class="sub">${miaN?`Mia nalezena ${miaN}×. Kristiánek ji stejně za pět minut ztratí znovu.`:'Zatím nenalezena. Kristiánek pláče.'}</p>`}
+function renderMia(){const n=ST.tot('mia'),lt=ST.lastTxt('mia'),bd=ST.board('mia');$('#miaInfo').innerHTML=`<p class="sub">${n?`Mia nalezena ${n}×. Kristiánek ji stejně za pět minut ztratí znovu.`:'Zatím nenalezena. Kristiánek pláče.'}</p>${lt?`<p class="sub flast">Miu naposled našel/a: <b>${esc(lt)}</b></p>`:''}${bd&&ST.lead('mia').length>1?`<p class="sub">Nejlepší hledači: ${esc(bd)}</p>`:''}`}
+ST.on(renderMia);
 function hideMia(){const old=$('.mia');if(old)old.remove();const spots=$$('#app .band').filter(s=>s.id!=='kabinet');const sec=pick(spots);
   const m=document.createElement('button');m.className='mia';m.type='button';m.setAttribute('aria-label','Mia');m.innerHTML=MIA_SVG;
   m.style.top=(8+Math.random()*80).toFixed(1)+'%';m.style.left=(2+Math.random()*92).toFixed(1)+'%';sec.append(m);
-  m.addEventListener('click',e=>{miaN++;bumpHunt('a');LS.set('mia',miaN);renderMia();burst(e.clientX,e.clientY,60);m.remove();toast('Mia nalezena! Kristiánek může jet. Jedeme. Kde je Kristiánek?');setTimeout(hideMia,4000)})}
+  m.addEventListener('click',e=>{miaN++;bumpHunt('a');LS.set('mia',miaN);ST.add('mia');burst(e.clientX,e.clientY,60);m.remove();toast('Mia nalezena! Kristiánek může jet. Jedeme. Kde je Kristiánek?');setTimeout(hideMia,4000)})}
 $('#miaHide').addEventListener('click',()=>{hideMia();toast('Mia je schovaná jinde. Hodně štěstí.')});
 renderMia();hideMia();
 
 /* ---------- KABINET: ŽOFKA ---------- */
-const zEl=$('#zofka');let zx=70,zdir=1,zHid=null,zFound=LS.get('zofka',0);
+const zEl=$('#zofka');let zx=70,zdir=1,zHid=null,zFound=LS.get('zofka',0);ST.seed('zof',zFound);
 const ZSPOTS=[['#kotlik .card','do kuchařky. Ginny se rozhodla, že bude dnes polévka želví.'],['#mesec .wishes','do Punčochy mezi dárky.'],['#sal .films','za Pelíšky.'],['#planek .kidmap','do plánku, přímo do sprchového koutu.'],['#cdCard','do přesýpacích hodin.'],['#posta .arch','do archivu dopisů. Čte cizí poštu.']];
-function zInfo(){if(!$('#zofInfo'))return;$('#zofInfo').textContent=(zHid?`Žofka zalezla ${zHid}`:'Žofka je na útěku. Sleduj spodní okraj obrazovky.')+(zFound?` Vytažena už ${zFound}×.`:'')}
+function zInfo(){if(!$('#zofInfo'))return;$('#zofInfo').textContent=(zHid?`Žofka zalezla ${zHid}`:'Žofka je na útěku. Sleduj spodní okraj obrazovky.')+(ST.tot('zof')?` Vytažena už ${ST.tot('zof')}×.`:'')+(ST.lastTxt('zof')?` Naposled ji vytáhl/a ${ST.lastTxt('zof')}.`:'')}
+ST.on(zInfo);
 function zHide(){const [sel,name]=pick(ZSPOTS);const t=$(sel);if(!t){zx=70;return}zEl.classList.add('hid');t.append(zEl);zHid=name;zInfo();toast(`Žofka zalezla ${name}`+(sel==='#kotlik .card'?'':' Kam nemá.'))}
 function zTick(){if(zHid||app.hidden||document.hidden)return;zx+=zdir*3;const max=innerWidth-70;
   if(zx>max||zx<64){if(Math.random()<.6){zHide();return}zdir*=-1;zx=Math.max(64,Math.min(max,zx))}
   zEl.style.left=zx+'px';zEl.classList.toggle('flip',zdir<0)}
 zEl.addEventListener('click',e=>{burst(e.clientX,e.clientY,30);
-  if(zHid){zFound++;LS.set('zofka',zFound);zHid=null;zEl.classList.remove('hid');document.body.append(zEl);zx=70;zdir=1;zEl.style.left=zx+'px';zInfo();toast('Žofka vytažena. Hned zase vyráží.');}
+  if(zHid){zFound++;LS.set('zofka',zFound);ST.add('zof');zHid=null;zEl.classList.remove('hid');document.body.append(zEl);zx=70;zdir=1;zEl.style.left=zx+'px';zInfo();toast('Žofka vytažena. Hned zase vyráží.');}
   else toast(pick(['Žofka si tě nevšímá. Má práci.','Žofka zrychlila. Asi. Těžko říct.','Žofka tě ignoruje. Rodinná vlastnost.']))});
 zInfo();if(RM)zHide();else setInterval(zTick,250);
 
@@ -749,30 +775,32 @@ renderStains();
 
 /* ---------- KABINET: SUPERMAN DETEKTOR ---------- */
 const NESPIM=['Nespím!','Nespím! Jen si odpočinou oči.','Nespím, sleduju to!','Nespím! O čem to je?','Nespím, přemýšlím.','Kdo spí? Já? Nespím!','Nespím! Přepni to zpátky, já to sledoval!'];
-let supN=LS.get('sup',0),db=48,remN=LS.get('remote',0),remBusy=false;
-function renderSup(){$('#supDb').innerHTML=`Chrápání: <b>${Math.round(db)} dB</b> (${db<55?'kočka':db<65?'lednice':db<75?'vysavač':db<85?'motorová pila':'startující letadlo'}). Zeptáno ${supN}×, přiznáno 0×. Pokusů přepnout: ${remN}, úspěšných: 0.`}
-$('#supBtn').addEventListener('click',e=>{supN++;LS.set('sup',supN);db=Math.min(110,db+7);const o=$('#supOut');o.classList.remove('angry');void o.offsetWidth;o.textContent=pick(NESPIM);o.classList.add('angry');renderSup();burstEl(e.currentTarget,14)});
+let supN=LS.get('sup',0),db=48,remN=LS.get('remote',0),remBusy=false;ST.seed('sup',supN);ST.seed('rem',remN);
+function renderSup(){$('#supDb').innerHTML=`Chrápání: <b>${Math.round(db)} dB</b> (${db<55?'kočka':db<65?'lednice':db<75?'vysavač':db<85?'motorová pila':'startující letadlo'}). Zeptáno ${ST.tot('sup')}×, přiznáno 0×. Pokusů přepnout: ${ST.tot('rem')}, úspěšných: 0.${ST.board('sup',1)?` Nejvíc se ptá ${esc(ST.board('sup',1))}.`:''}`}
+ST.on(renderSup);
+$('#supBtn').addEventListener('click',e=>{supN++;LS.set('sup',supN);ST.add('sup');db=Math.min(110,db+7);const o=$('#supOut');o.classList.remove('angry');void o.offsetWidth;o.textContent=pick(NESPIM);o.classList.add('angry');renderSup();burstEl(e.currentTarget,14)});
 setInterval(()=>{db=Math.min(110,db+.4);renderSup()},3000);renderSup();
 const WATCH=['Nech to, já se na to dívám!','Hej! Já to sleduju!','Vrať to zpátky, to je zajímavé!','Já nespím, já se dívám! Dej sem ten ovladač.','Nepřepínej, za chvíli tam bude to důležité.','To jsem viděl. Celé. Vrať to.'];
-$('#remote').addEventListener('click',async e=>{if(remBusy)return;remBusy=true;const btn=e.currentTarget;remN++;LS.set('remote',remN);const ch=$('#tvCh'),o=$('#supOut'),sv=$('#sup');
+$('#remote').addEventListener('click',async e=>{if(remBusy)return;remBusy=true;const btn=e.currentTarget;remN++;LS.set('remote',remN);ST.add('rem');const ch=$('#tvCh'),o=$('#supOut'),sv=$('#sup');
   ch.textContent=pick(['Nova','Prima','Pohádka','Sport']);sv.classList.add('sw');
   await sleep(RM?50:650);sv.classList.remove('sw');o.classList.remove('angry');void o.offsetWidth;o.textContent=pick(WATCH);o.classList.add('angry');db=40;renderSup();burstEl(btn,14);
   await sleep(RM?50:2500);remBusy=false});
 
 /* ---------- KABINET: PARKOVACÍ SIMULÁTOR ---------- */
-let parkN=LS.get('park',0);const SP=5,SW=64,X0=40;
+let parkN=LS.get('park',0);ST.seed('park',parkN);const SP=5,SW=64,X0=40;
 function parkSvg(){let s='<rect width="400" height="210" fill="#20242c"/><rect x="0" y="0" width="400" height="26" fill="#a3191f"/><text x="200" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Manrope">PARKOVIŠTĚ · PŘEDVÁNOČNÍ ŠPIČKA</text>';
   for(let i=0;i<=SP;i++)s+=`<line x1="${X0+i*SW}" y1="40" x2="${X0+i*SW}" y2="150" stroke="#f1f1f1" stroke-width="3"/>`;
   for(let i=0;i<SP;i++)s+=`<g class="spot" data-i="${i}"><rect x="${X0+i*SW+2}" y="40" width="${SW-4}" height="110" fill="transparent"/><text x="${X0+i*SW+SW/2}" y="140" text-anchor="middle" font-size="11" fill="#8a93a6" font-family="Manrope">P${i+1}</text></g>`;
   s+=`<path d="M0 182 H400" stroke="#d4af37" stroke-dasharray="14 10" stroke-width="2" opacity=".5"/>`;
   s+=`<g class="car" id="car" style="transform:translate(180px,230px) rotate(0deg)"><image href="@@IMG:kcar@@" x="-21.3" y="-44" width="42.6" height="88"/></g>`;
   $('#park').innerHTML=s}
-function renderPark(){$('#parkN').textContent=parkN?`Zaparkováno ${parkN}×, zabráno ${parkN*2} míst. Úspěšnost 0\u00a0%.`:'Kateřina čeká, kam ji pošleš.'}
+function renderPark(){const n=ST.tot('park'),b=ST.board('park',1);$('#parkN').textContent=n?`Zaparkováno ${n}×, zabráno ${n*2} míst. Úspěšnost 0\u00a0%.${b?` Nejvíc parkuje ${b}.`:''}`:'Kateřina čeká, kam ji pošleš.'}
+ST.on(renderPark);
 let parking=false;
 $('#park').addEventListener('click',async e=>{const g=e.target.closest('.spot');if(!g||parking)return;parking=true;const i=+g.dataset.i;
   const line=i<SP-1?i+1:i;const x=X0+line*SW,rot=(Math.random()<.5?-1:1)*(8+Math.random()*18);const car=$('#car');
   car.style.transform=`translate(${x}px,95px) rotate(${rot.toFixed(1)}deg)`;await sleep(RM?50:1700);
-  parkN++;LS.set('park',parkN);renderPark();const r=car.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24);
+  parkN++;LS.set('park',parkN);ST.add('park');const r=car.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24);
   toast(pick([`Místo P${i+1}? Kateřina zabrala P${line}${line+1<=SP?' a P'+(line+1):''}. Jako vždy.`,'Perfektní. Přes čáru, napříč, s jistotou.','Za ní troubí tři auta. Kateřině je to jedno.','Zaparkováno přes dvě místa. Pohodinda.','Čára je jen doporučení.']));parking=false});
 $('#parkAgain').addEventListener('click',()=>{const c=$('#car');if(c)c.style.transform='translate(180px,230px) rotate(0deg)'});
 parkSvg();renderPark();
@@ -874,11 +902,15 @@ $('#doorSign').addEventListener('click',e=>{const sg=e.currentTarget;clickSnd();
 const VYZVY=['Vyfoť nejhorší fotku dne. Čím horší, tím lepší.','Vyfoť sváteční ubrus. Je ještě čistý? Bez důkazu se to nestalo.','Zachyť Michala u televize, jak „nespí“.','Vyfoť nejošklivější kus cukroví v domě.','Vyfoť Baltazara při činu. Jakémkoli.','Vyfoť, kde právě leží Žofka.','Vyfoť prázdnou krabičku od babiččiných prášků. Jako důkaz, že je vzala.','Vyfoť, jak dnes zaparkovala Kateřina.','Vyfoť nejhorší vánoční svetr v domě. Svůj se nepočítá. Nebo jo.','Vyfoť Pavla, jak se usmívá. Pokud to vůbec jde.','Najdi Miu dřív než Kristiánek a vyfoť ji jako důkaz.','Vyfoť Malvínu. Fotka platí jen s kočkou, ne s rozmazanou šmouhou.','Vyfoť Ester, jak sedí a odpočívá. Ha ha.','Vyfoť kuchyň po pečení. Než to někdo uklidí.','Vyfoť Michala ml. bez mobilu v ruce.'];
 const vyDay=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
 const vyKey=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
-let vyz=LS.get('vyzva',{}),fotos=LS.get('foto',[]);
+let vyz=LS.get('vyzva',{}),fotos=LS.get('foto',[]),vyd=LS.get('vyd',[]);
+SB.reg.vyd={mode:'list',get:()=>vyd,set:v=>{vyd=v;renderVyzva()}};
+function vyDone(img){if(!SB.me)return;const k=vyKey(),id=k+':'+SB.me;const x=vyd.find(v=>v.id===id);if(x){if(img&&!x.img){x.img=true;LS.set('vyd',vyd)}return}const old=Date.now()-14*864e5;vyd=vyd.filter(v=>v.by!==SB.me||(v._t||0)>old);vyd.push({id,d:k,by:SB.me,img:!!img});LS.set('vyd',vyd)}
 SB.reg.foto={mode:'list',get:()=>fotos,set:v=>{fotos=v;renderVyzva()}};
 const vyDate=x=>x.split('-').reverse().slice(0,2).join('. ')+'.';
 function renderVyzva(){const k=vyKey(),t=VYZVY[vyDay()%VYZVY.length],cur=vyz[k],mine=SB.me&&fotos.some(f=>f.d===k&&f.by===SB.me);
-  $('#vyText').textContent=t;$('#vyDone').textContent=mine||cur&&cur.img?'Splněno s důkazem. Síň hanby děkuje.':cur?'Splněno. Bez důkazu, ale věříme ti. Trochu.':'Zatím nesplněno. Den je ale ještě dlouhý.';
+  $('#vyText').textContent=t;
+  {const who=new Map();if(SB.me){vyd.filter(v=>v.d===k).forEach(v=>who.set(v.by,who.get(v.by)||v.img));fotos.filter(f=>f.d===k).forEach(f=>who.set(f.by,true))}
+   const ids=[...who.keys()].filter(famKnown),el=$('#vyWho');if(el)el.textContent=ids.length?'Dnes splnili: '+ids.map(i=>famName(i)+(who.get(i)?' (s důkazem)':'')).join(', ')+'.':SB.me?'Dnes zatím nikdo nesplnil. Ostuda.':''}$('#vyDone').textContent=mine||cur&&cur.img?'Splněno s důkazem. Síň hanby děkuje.':cur?'Splněno. Bez důkazu, ale věříme ti. Trochu.':'Zatím nesplněno. Den je ale ještě dlouhý.';
   $('#vySub').textContent=SB.me?'Každý den nová. Splň ji a přidej důkaz do Síně hanby. Fotky uvidí celá rodina. Tak bacha, co fotíš.':'Každý den nová. Splň ji a přidej důkaz do Síně hanby. Bez přihlášení zůstávají fotky jen v tomhle prohlížeči. Přihlas se nahoře a uvidí je celá rodina.';
   const g=$('#vyGal');
   if(SB.me){const L=[...fotos].sort((a,b)=>(b._t||0)-(a._t||0)).slice(0,36);
@@ -892,22 +924,23 @@ function saveVyz(){const ks=Object.keys(vyz).filter(x=>vyz[x].img).sort((a,b)=>n
   try{localStorage.setItem('akm_vyzva',JSON.stringify(vyz));return true}catch(e){return false}}
 $('#vyFile').addEventListener('change',async e=>{const inp=e.target,f=inp.files&&inp.files[0];if(!f)return;const k=vyKey(),tt=VYZVY[vyDay()%VYZVY.length].split('.')[0];
   if(SB.me&&SB.upload){try{toast('Nahrávám důkaz. Chvilku strpení.');const c=await shrinkC(f,1280);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
-      const path=await SB.upload(blob);fotos.push({id:uid(),d:k,t:tt,by:SB.me,path,_t:Date.now()});LS.set('foto',fotos);vyz[k]=vyz[k]||{t:tt};saveVyz();renderVyzva();toast('Důkaz visí v Síni hanby. Vidí ho celá rodina.')}
+      const path=await SB.upload(blob);fotos.push({id:uid(),d:k,t:tt,by:SB.me,path,_t:Date.now()});LS.set('foto',fotos);vyDone(true);vyz[k]=vyz[k]||{t:tt};saveVyz();renderVyzva();toast('Důkaz visí v Síni hanby. Vidí ho celá rodina.')}
     catch(err){toast('Fotku se nepodařilo nahrát. Zkus to znovu, až bude lepší signál.')}inp.value='';return}
   try{const img=await shrink(f);vyz[k]={img,t:tt};
   if(!saveVyz()){delete vyz[k].img;saveVyz();toast('Fotka je moc velká, prohlížeč ji neuloží. Zkus menší.')}else toast('Důkaz uložen do Síně hanby.');renderVyzva()}catch(err){toast('Tuhle fotku neumím přečíst. Zkus jinou.')}inp.value=''});
-$('#vyOk').addEventListener('click',e=>{const k=vyKey();vyz[k]=vyz[k]||{t:VYZVY[vyDay()%VYZVY.length].split('.')[0]};saveVyz();renderVyzva();burstEl(e.currentTarget,30)});
+$('#vyOk').addEventListener('click',e=>{const k=vyKey();vyz[k]=vyz[k]||{t:VYZVY[vyDay()%VYZVY.length].split('.')[0]};saveVyz();vyDone(false);renderVyzva();burstEl(e.currentTarget,30)});
 $('#vyGal').addEventListener('click',e=>{const b=e.target.closest('[data-vydel]');if(b){confirm2(b,'?',()=>{delete vyz[b.dataset.vydel];saveVyz();renderVyzva()});return}
   const fb=e.target.closest('[data-fdel]');if(fb)confirm2(fb,'?',()=>{const f=fotos.find(x=>x.id===fb.dataset.fdel);fotos=fotos.filter(x=>x!==f);LS.set('foto',fotos);renderVyzva();if(f&&SB.unlink)SB.unlink(f.path)})});
 renderVyzva();
 /* ===== JSOU VŠICHNI? ===== */
 const GOMISS={malvina:'Malvína se mezitím vypařila. Naposledy viděna na sousedově plotě.',mia:'Mia zůstala pod gaučem. Kristiánek odmítá nastoupit.',maybe:'Maybe je pod autem. Startovat se nedoporučuje.',zofka:'Žofka zalezla do sprchového koutu. Zase.'};
-let heads=new Set(),goTries=LS.get('goTries',0);
-function renderHeads(){$('#heads').innerHTML=fam.map(f=>`<button class="chip" type="button" aria-pressed="${heads.has(f.id)}" data-head="${esc(f.id)}">${heads.has(f.id)?'✓ ':''}${esc(f.name)}</button>`).join('');$('#goN').textContent=`Pokusů o odjezd: ${goTries} · Úspěšných: 0`}
+let heads=new Set(),goTries=LS.get('goTries',0);ST.seed('go',goTries);
+function renderHeads(){$('#heads').innerHTML=fam.map(f=>`<button class="chip" type="button" aria-pressed="${heads.has(f.id)}" data-head="${esc(f.id)}">${heads.has(f.id)?'✓ ':''}${esc(f.name)}</button>`).join('');$('#goN').textContent=`Pokusů o odjezd: ${ST.tot('go')} · Úspěšných: 0`}
+ST.on(renderHeads);
 $('#heads').addEventListener('click',e=>{const b=e.target.closest('[data-head]');if(!b)return;const id=b.dataset.head;heads.has(id)?heads.delete(id):heads.add(id);renderHeads()});
 $('#headReset').addEventListener('click',()=>{heads.clear();renderHeads();$('#goMsg').textContent=''});
 $('#goBtn').addEventListener('click',e=>{
-  goTries++;LS.set('goTries',goTries);
+  goTries++;LS.set('goTries',goTries);ST.add('go');
   const miss=fam.filter(f=>!heads.has(f.id));
   if(miss.length){$('#goMsg').textContent=`Nikam se nejede. Chybí: ${miss.map(f=>f.name).join(', ')}.`}
   else{const c=fam.filter(f=>GOMISS[f.id]);const v=c.length?pick(c):pick(fam);heads.delete(v.id);
@@ -1025,25 +1058,26 @@ renderGraves();
 })();
 
 /* ---------- ODLEPIT MICHALA ML. ---------- */
-(function(){let pct=0,busy=false,on=true;const X=LS.get('xbox',{t:0,off:0,w:0});
+(function(){let pct=0,busy=false,on=true;const X=LS.get('xbox',{t:0,off:0,w:0});ST.seed('xbt',X.t);ST.seed('xoff',X.off);ST.seed('xw',X.w);
   const svg=$('#xbxSvg'),bub=$('#xbxBub');
   const SAY=['„Ještě 5 minut!“','„Počkej, mám tam kámoše!“','„Nemůžu, je to ranked!“','„Mám to skoro dohraný!“','„Už končím.“ (Nekončí.)','„Mami, on mě tahá!“','„Kdo to tahá? Lagujete mi!“','„Jen dohraju tohle kolo.“'];
   const say=t=>{bub.textContent=t;bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')};
   function render(){$('#xbxBar').style.width=pct+'%';$('#xbxPct').textContent=`Odlepeno: ${Math.round(pct)} %`;
-    $('#xbxN').textContent=`Pokusů: ${X.t} · Vypnutí: ${X.off} · Úspěšných: ${X.w}`;svg.classList.toggle('off',!on);svg.style.setProperty('--lean',(pct/100*10).toFixed(1)+'deg');svg.style.setProperty('--px',(-pct/100*40).toFixed(1)+'px')}
+    const b=ST.board('xbt',1);$('#xbxN').textContent=`Pokusů: ${ST.tot('xbt')} · Vypnutí: ${ST.tot('xoff')} · Úspěšných: ${ST.tot('xw')}${b?` · Nejvíc tahá ${b}`:''}`;svg.classList.toggle('off',!on);svg.style.setProperty('--lean',(pct/100*10).toFixed(1)+'deg');svg.style.setProperty('--px',(-pct/100*40).toFixed(1)+'px')}
   setInterval(()=>{if(pct>0&&!busy){pct=Math.max(0,pct-2.2);render()}},100);
-  $('#xbxTug').addEventListener('click',e=>{X.t++;pct=Math.min(100,pct+6+Math.random()*5);svg.classList.remove('tug');void svg.getBoundingClientRect();svg.classList.add('tug');
-    if(pct>=88){if(Math.random()<.02){X.w++;LS.set('xbox',X);pct=0;say('Vstal! … a šel si pro chipsy. Za minutu je zpátky.');burstEl(e.currentTarget,60);render();return}
+  ST.on(render);
+  $('#xbxTug').addEventListener('click',e=>{X.t++;ST.add('xbt');pct=Math.min(100,pct+6+Math.random()*5);svg.classList.remove('tug');void svg.getBoundingClientRect();svg.classList.add('tug');
+    if(pct>=88){if(Math.random()<.02){X.w++;LS.set('xbox',X);ST.add('xw');pct=0;say('Vstal! … a šel si pro chipsy. Za minutu je zpátky.');burstEl(e.currentTarget,60);render();return}
       pct=22;say('„JEŠTĚ 5 MINUT!“ Michal ml. se přisál zpátky.');}
     else if(Math.random()<.35)say(pick(SAY));
     LS.set('xbox',X);render()});
-  $('#xbxOff').addEventListener('click',async e=>{if(busy||!on)return;busy=true;X.off++;LS.set('xbox',X);on=false;render();say('„NEEE! Neuložilo se to!“');burstEl(e.currentTarget,16);
+  $('#xbxOff').addEventListener('click',async e=>{if(busy||!on)return;busy=true;X.off++;LS.set('xbox',X);ST.add('xoff');on=false;render();say('„NEEE! Neuložilo se to!“');burstEl(e.currentTarget,16);
     await sleep(RM?50:1400);on=true;render();say(pick(['Xbox zase běží. Prý má „automatické zapínání“.','Zapnuto ovladačem z gauče. Za dvě vteřiny.','„Ještě 5 minut.“ A dalších pět. A dalších.']));busy=false});
   render();
 })();
 
 /* ---------- ZPŘÍJEMNI PAVLOVI VSTÁVÁNÍ ---------- */
-(function(){const st=$('#pavSt');if(!st)return;const on=$('#pavOn'),out=$('#pavOut');const P=LS.get('pavel',{n:0,up:0});let mad=0,zT=null;
+(function(){const st=$('#pavSt');if(!st)return;const on=$('#pavOn'),out=$('#pavOut');const P=LS.get('pavel',{n:0,up:0});ST.seed('pav',P.n);ST.seed('pavUp',P.up);let mad=0,zT=null;
   const ACT=[
    ['🪚','Zapnout Tondovu cirkulárku','VRRRÍÍÍÍ!','Tonda za plotem zrovna dostal chuť řezat dřevo. Hned teď.'],
    ['👅','Nechat Baltazara olizovat si tlapky','MLASK MLASK','Baltazar si u postele s plným nasazením myje tlapky. Mlaskání je slyšet až do kuchyně.'],
@@ -1054,12 +1088,13 @@ renderGraves();
    ['📞','Zavolat Pavlovi kvůli úplné blbosti','CRRR CRRR','„Ahoj, spíš? … Jen jsem se chtěla zeptat, jestli máme doma prášek do pečiva.“']];
   const RE=['„Mmmmhh…“','„Kdo to dělá?!“','„Mám dovolenou…“','„Vypněte to někdo!“','„Já vás všechny…“','(Přetáhl si polštář přes hlavu.)','„Ještě chvilku… prosím.“','„To snad není možný.“'];
   $('#pavBtns').innerHTML=ACT.map((a,i)=>`<button class="btn ghost" type="button" data-pa="${i}"><i>${a[0]}</i>${a[1]}</button>`).join('');
-  function render(){$('#pavBar').style.width=mad+'%';$('#pavN').textContent=`Naštvanost: ${Math.round(mad)} % · Pokusů: ${P.n} · Pavel vstal: ${P.up}×`}
-  $('#pavBtns').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=ACT[+b.dataset.pa];P.n++;
+  function render(){$('#pavBar').style.width=mad+'%';const b=ST.board('pav',1);$('#pavN').textContent=`Naštvanost: ${Math.round(mad)} % · Pokusů: ${ST.tot('pav')} · Pavel vstal: ${ST.tot('pavUp')}×${b?` · Pavla nejvíc budí ${b}`:''}`}
+  ST.on(render);
+  $('#pavBtns').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=ACT[+b.dataset.pa];P.n++;ST.add('pav');
     on.textContent=a[2];on.classList.remove('pop');void on.offsetWidth;on.classList.add('pop');
     st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');st.classList.add('awake');clearTimeout(zT);zT=setTimeout(()=>st.classList.remove('awake'),4000);
     mad=Math.min(100,mad+12+Math.random()*10);clickSnd();burstEl(b,14);
-    if(mad>=100){P.up++;mad=0;out.textContent=a[3]+' A Pavel vstal! … a šel si lehnout na gauč.'}
+    if(mad>=100){P.up++;ST.add('pavUp');mad=0;out.textContent=a[3]+' A Pavel vstal! … a šel si lehnout na gauč.'}
     else out.textContent=a[3]+' Pavel: '+pick(RE);
     out.classList.remove('angry');void out.offsetWidth;out.classList.add('angry');LS.set('pavel',P);render()});
   setInterval(()=>{if(mad>0){mad=Math.max(0,mad-1);render()}},1500);render();
@@ -1137,7 +1172,7 @@ renderGraves();
         const s=canon(v);snap[c]=new Map(v.map(it=>[String(it.id),JSON.stringify(it)]));if(snapStr[c]===s)continue;snapStr[c]=s;apply(c,v)}
       else if(c in vals){const s=JSON.stringify(vals[c]);if(snapStr[c]===s)continue;snapStr[c]=s;apply(c,vals[c])}}
     if(seedUps.length){try{await send(seedUps,[]);seedOk.forEach(f=>f());lastPush=Date.now()}catch(e){setState('err');return}}
-    firstDone=true;SB.ready=true;lastOk=Date.now();setState('ok');if(SB.dirty.size)kick()}
+    const wasReady=SB.ready;firstDone=true;SB.ready=true;lastOk=Date.now();setState('ok');if(!wasReady)(SB.onReady||[]).forEach(f=>{try{f()}catch(e){console.warn(e)}});if(SB.dirty.size)kick()}
 
   /* --- fotky --- */
   const pc=new Map(),URL_=window.URL;
