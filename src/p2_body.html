@@ -68,6 +68,7 @@
     </nav>
     <span class="huntc" id="huntc" title="Dnešní úlovky"></span>
     <span class="inkc" id="inkc"></span>
+    <button class="acct" id="acct" type="button" aria-label="Rodinný účet: přihlásit se"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.8 20c.9-3.9 3.7-5.9 7.2-5.9s6.3 2 7.2 5.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><b id="acctI"></b></button>
     <button class="lumos" id="lumos" role="switch" aria-checked="true" aria-label="Přepnout světlo: rozsvítit nebo zhasnout"><span class="l1">Rozsvítit</span><span class="l2">Zhasnout</span></button>
     <button class="navbtn" id="navBtn" type="button" aria-expanded="false" aria-controls="topNav" aria-label="Otevřít menu"><span></span><span></span><span></span></button>
   </header>
@@ -331,7 +332,7 @@
           </article>
           <article class="card wide" data-k="porad">
             <h3>Výzva dne</h3>
-            <p class="sub">Každý den nová. Splň ji a přidej důkaz do Síně hanby. Fotky zůstávají jen v tomhle prohlížeči, takže tě rodina neuvidí. Zatím.</p>
+            <p class="sub" id="vySub">Každý den nová. Splň ji a přidej důkaz do Síně hanby. Fotky zůstávají jen v tomhle prohlížeči, takže tě rodina neuvidí. Zatím.</p>
             <div class="vybox"><p class="vyt" id="vyText"></p><p class="sub" id="vyDone"></p>
               <div class="row"><label class="btn" for="vyFile">Přidat fotku jako důkaz</label><input id="vyFile" type="file" accept="image/*" hidden><button class="btn ghost small" type="button" id="vyOk">Splněno bez důkazu</button></div></div>
             <div class="vygal" id="vyGal"></div>
@@ -503,6 +504,27 @@
     <p class="lead2" style="font-size:19px">Rodinné vánoční bingo. Tohle se u nás stane. Otázka je jen kdy. Odškrtávej. Pět v řadě, sloupci nebo úhlopříčce, a máš bingo!</p>
     <div class="bingo" id="bingo"></div>
     <div class="bstat"><b id="bStat"></b><button class="btn ghost small" type="button" id="bReset">Nová kartička</button></div>
+  </div>
+</div>
+
+<div class="modal" id="acctM" hidden>
+  <div class="mbox card still acctbox" role="dialog" aria-modal="true" aria-labelledby="acctT">
+    <button class="x mclose" type="button" data-close aria-label="Zavřít">×</button>
+    <div class="kicker">Rodinný účet</div>
+    <h2 id="acctT">Kdo jsi?</h2>
+    <form id="acctForm" autocomplete="on">
+      <p class="sub">Přihlas se a všechno, co přidáš, uvidí celá rodina: přání, dopisy, fotky, sázky, letový řád i hřbitov projektů. Bez přihlášení se to ukládá jen v tomhle prohlížeči.</p>
+      <div class="chips acctwho" id="acctWho" role="radiogroup" aria-label="Kdo jsi"></div>
+      <input id="acctUser" type="email" autocomplete="username" tabindex="-1" aria-hidden="true" class="acctuser">
+      <label class="acctpw">Tvoje heslo<input id="acctPw" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" id="acctGo">Vejít jako rodina</button>
+      <p class="acctmsg" id="acctMsg" role="status"></p>
+    </form>
+    <div id="acctIn" hidden>
+      <p class="lead2">Jsi doma jako <b id="acctName"></b>.</p>
+      <p class="sub" id="acctSync"></p>
+      <button class="btn ghost small" type="button" id="acctOut">Odhlásit se</button>
+    </div>
   </div>
 </div>
 

@@ -116,7 +116,7 @@ body.nox .inkc{display:block}
 .navbtn{display:none}
 .huntc{flex:none;font:12px 'Manrope',sans-serif;color:var(--muted);white-space:nowrap;opacity:.8}
 .huntc b{color:var(--gold);font-weight:700}
-@media (max-width:1280px) and (min-width:901px){.huntc{font-size:11px;white-space:normal;max-width:150px;line-height:1.25}}
+@media (max-width:1480px) and (min-width:901px){.huntc{font-size:11px;white-space:normal;max-width:150px;line-height:1.25}.top nav{gap:16px}}
 @media (max-width:900px){
 .top{flex-wrap:nowrap;gap:10px}.top .brand{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:1.5px}
 .navbtn{display:grid;align-content:center;gap:5px;width:42px;height:38px;padding:0 10px;flex:none;background:#0d1421;border:1px solid var(--line);border-radius:10px;cursor:pointer}
@@ -878,6 +878,26 @@ body{max-width:100%;position:relative}
 .kmsky .kmtext{position:relative;margin:0;max-width:520px;text-align:center;font:500 clamp(19px,2.6vw,24px)/1.35 'Cormorant Garamond',serif;color:#f1e6c8;opacity:.75;transition:opacity .5s,transform .5s}
 .kmsky .kmtext.on{opacity:1;transform:scale(1.03);text-shadow:0 0 18px #ffd66b55}
 .kmsky .kmtext b{color:var(--gold);font-weight:600}
+/* ===== RODINNÝ ÚČET ===== */
+.acct{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid var(--line);background:#0d1421;color:var(--gold);cursor:pointer}
+.acct b{display:none;font:600 15px 'Cinzel',serif;line-height:1}
+.acct.in svg{display:none}.acct.in b{display:block}
+.acct::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid #080a10;background:#6b7280;opacity:0}
+.acct.in::after{opacity:1;background:#5fbf6a}.acct.in.err::after{background:#e0a030}
+@media (max-width:480px){.acct{width:34px;height:34px}.acct svg{width:16px;height:16px}}
+.acctbox{width:min(460px,100%);text-align:center}
+.acctbox h2{font-size:clamp(26px,4vw,36px);margin:8px 0 6px}
+.acctbox form{display:flex;flex-direction:column;align-items:center;gap:14px}
+.acctwho{justify-content:center;flex-wrap:wrap}
+.acctuser{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.acctpw{display:flex;flex-direction:column;gap:6px;width:min(300px,100%);font:600 12px 'Cinzel',serif;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.acctpw input{font:18px 'Cormorant Garamond',serif;letter-spacing:0;text-transform:none;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0b111c;color:var(--ink,#f1e6c8);text-align:center}
+.acctmsg{min-height:1.3em;margin:0;color:#ffb4ad;font-size:15px}
+.acctmsg.ok{color:#9fe0a6}
+#acctIn .lead2{font-size:20px}
+.vygal figure.ld img{background:linear-gradient(90deg,#e9e2d0,#f6f1e4,#e9e2d0);background-size:200% 100%;animation:vyld 1.2s linear infinite}
+@keyframes vyld{to{background-position:-200% 0}}
+.betfam{margin-top:6px;font-size:15px;color:var(--muted)}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -950,6 +970,7 @@ body{max-width:100%;position:relative}
     </nav>
     <span class="huntc" id="huntc" title="Dnešní úlovky"></span>
     <span class="inkc" id="inkc"></span>
+    <button class="acct" id="acct" type="button" aria-label="Rodinný účet: přihlásit se"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.8 20c.9-3.9 3.7-5.9 7.2-5.9s6.3 2 7.2 5.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><b id="acctI"></b></button>
     <button class="lumos" id="lumos" role="switch" aria-checked="true" aria-label="Přepnout světlo: rozsvítit nebo zhasnout"><span class="l1">Rozsvítit</span><span class="l2">Zhasnout</span></button>
     <button class="navbtn" id="navBtn" type="button" aria-expanded="false" aria-controls="topNav" aria-label="Otevřít menu"><span></span><span></span><span></span></button>
   </header>
@@ -1213,7 +1234,7 @@ body{max-width:100%;position:relative}
           </article>
           <article class="card wide" data-k="porad">
             <h3>Výzva dne</h3>
-            <p class="sub">Každý den nová. Splň ji a přidej důkaz do Síně hanby. Fotky zůstávají jen v tomhle prohlížeči, takže tě rodina neuvidí. Zatím.</p>
+            <p class="sub" id="vySub">Každý den nová. Splň ji a přidej důkaz do Síně hanby. Fotky zůstávají jen v tomhle prohlížeči, takže tě rodina neuvidí. Zatím.</p>
             <div class="vybox"><p class="vyt" id="vyText"></p><p class="sub" id="vyDone"></p>
               <div class="row"><label class="btn" for="vyFile">Přidat fotku jako důkaz</label><input id="vyFile" type="file" accept="image/*" hidden><button class="btn ghost small" type="button" id="vyOk">Splněno bez důkazu</button></div></div>
             <div class="vygal" id="vyGal"></div>
@@ -1388,6 +1409,27 @@ body{max-width:100%;position:relative}
   </div>
 </div>
 
+<div class="modal" id="acctM" hidden>
+  <div class="mbox card still acctbox" role="dialog" aria-modal="true" aria-labelledby="acctT">
+    <button class="x mclose" type="button" data-close aria-label="Zavřít">×</button>
+    <div class="kicker">Rodinný účet</div>
+    <h2 id="acctT">Kdo jsi?</h2>
+    <form id="acctForm" autocomplete="on">
+      <p class="sub">Přihlas se a všechno, co přidáš, uvidí celá rodina: přání, dopisy, fotky, sázky, letový řád i hřbitov projektů. Bez přihlášení se to ukládá jen v tomhle prohlížeči.</p>
+      <div class="chips acctwho" id="acctWho" role="radiogroup" aria-label="Kdo jsi"></div>
+      <input id="acctUser" type="email" autocomplete="username" tabindex="-1" aria-hidden="true" class="acctuser">
+      <label class="acctpw">Tvoje heslo<input id="acctPw" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" id="acctGo">Vejít jako rodina</button>
+      <p class="acctmsg" id="acctMsg" role="status"></p>
+    </form>
+    <div id="acctIn" hidden>
+      <p class="lead2">Jsi doma jako <b id="acctName"></b>.</p>
+      <p class="sub" id="acctSync"></p>
+      <button class="btn ghost small" type="button" id="acctOut">Odhlásit se</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="readM" hidden>
   <div class="mbox parch readl" role="dialog" aria-modal="true" aria-label="Dopis Ježíškovi" id="readBox"></div>
 </div>
@@ -1406,9 +1448,10 @@ document.documentElement.lang='cs';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SB={reg:{},dirty:new Set(),applying:false,ready:false,me:null,kick:null,touch(k){if(this.ready&&!this.applying&&this.me&&this.reg[k]){this.dirty.add(k);if(this.kick)this.kick()}}};
 const LS={
   get(k,d){try{const v=localStorage.getItem('akm_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('akm_'+k,JSON.stringify(v))}catch(e){}},
+  set(k,v){try{localStorage.setItem('akm_'+k,JSON.stringify(v))}catch(e){}SB.touch(k)},
   wipe(){try{Object.keys(localStorage).filter(k=>k.startsWith('akm_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 };
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1607,6 +1650,7 @@ const FAM0=[
 ];
 let fam=LS.get('fam3',null)||FAM0.map(f=>({...f}));fam.forEach(f=>{if(f.id==='michal'&&f.name==='Michal')f.name='Michal st.'});
 const saveFam=()=>LS.set('fam3',fam);
+SB.reg.fam3={mode:'list',get:()=>fam,set:v=>{fam=v;renderFamEd();famChanged()}};
 const famName=id=>(fam.find(f=>f.id===id)||{}).name||'Někdo tajemný';
 const ini=n=>esc(String(n).trim().charAt(0).toUpperCase()||'?');
 
@@ -1643,6 +1687,7 @@ const EV0=()=>[
 let evs=LS.get('ev5',null)||EV0();
 {const MIG={'Babička zdobí stromeček. Nadává, že ho má, nechtěla ho':'Terezie zdobí babičce stromeček. Babička jí při tom nadává, že ho nechtěla','Pavel: wowko, gauč, nadávání na sníh (až do 4. 1.)':'Pavel má první den volna. WoWko, gauč, nadávání na zimu'};evs.forEach(e=>{if(MIG[e.t])e.t=MIG[e.t]});}
 const saveEv=()=>LS.set('ev5',evs);
+SB.reg.ev5={mode:'list',get:()=>evs,set:v=>{evs=v;renderSched();drawMap()}};
 const evDate=e=>new Date(e.date+'T'+(e.time||'00:00'));
 let activeRoom=null;
 function dayLabel(iso){const s=new Date(iso+'T12:00').toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)}
@@ -1784,19 +1829,23 @@ $('#famAdd').addEventListener('click',()=>{const n=$('#famNew').value.trim();if(
 
 /* ---------- SÁZKOVÁ KANCELÁŘ UBRUS ---------- */
 const ODDS={zofka:15,ester:1.2,kristianek:1.4,babicka:1.9,michal:2.1,baltazar:2.4,ginny:2.6,pavel:3.1,katerina:3.4,terezie:3.8,michalml:6.5,maybe:9,malvina:50,mia:12};
-let bet=LS.get('bet',null);
+let bet=LS.get('bet',null),bets=LS.get('bets',[]);
+SB.reg.bets={mode:'list',get:()=>bets,set:v=>{bets=v;const m=SB.me&&bets.find(x=>x.id===SB.me);if(m){bet=m.b;LS.set('bet',bet)}renderBet()}};
 const odds=id=>(ODDS[id]||4).toLocaleString('cs-CZ',{minimumFractionDigits:1});
 function renderBet(){
   const BETORD=['ester','michal','michalml','katerina','terezie','babicka','pavel','ginny'];const cand=BETORD.map(id=>fam.find(f=>f.id===id)).filter(Boolean);if(bet&&!cand.some(f=>f.id===bet)){bet=null;LS.set('bet',null)}
   $('#bet').innerHTML=cand.map(f=>`<button class="chip" type="button" aria-pressed="${bet===f.id}" data-b="${esc(f.id)}">${esc(f.name)} <span style="opacity:.6">${odds(f.id)}</span></button>`).join('');
   const f=fam.find(x=>x.id===bet);
   $('#betRes').textContent=f?`Tvůj tip: ${f.name}, kurz ${odds(f.id)}. ${f.id==='ester'?'Sázka na jistotu, loni to byla ona.':(ODDS[f.id]||4)>5?'Odvážné. Až prohraješ, nebreč na ubrus.':'Rozumná volba. Ubrus nemá šanci.'}`:'Vyber favorita. Malvína se sázek neúčastní, na večeři stejně nedorazí.';
+  const ot=SB.me?bets.filter(x=>x.id!==SB.me&&fam.some(f=>f.id===x.b)):[];let bf=$('#betFam');if(!bf){bf=document.createElement('p');bf.id='betFam';bf.className='betfam';$('#betRes').after(bf)}
+  bf.textContent=ot.length?'Tipy rodiny: '+ot.map(x=>`${famName(x.id)} → ${famName(x.b)}`).join(', '):'';
 }
-$('#bet').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;bet=b.dataset.b;LS.set('bet',bet);renderBet();burstEl(b,20);toast('Sázka přijata. Ester už nervózně kouká na ubrus.')});
+$('#bet').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;bet=b.dataset.b;LS.set('bet',bet);if(SB.me){const m=bets.find(x=>x.id===SB.me);if(m)m.b=bet;else bets.push({id:SB.me,b:bet});LS.set('bets',bets)}renderBet();burstEl(b,20);toast('Sázka přijata. Ester už nervózně kouká na ubrus.')});
 
 /* ---------- POVINNOSTI ŠTĚDRÉHO VEČERA ---------- */
 const DUTIES=['Stromeček svítí','Hříbková polévka připravena','Ryba je hotová (jakože už opravdu)','Ubrus je už špinavý','Dárky rozbalené','Pelíšky jedou'];
 let duties=LS.get('duties2',[]);
+SB.reg.duties2={mode:'val',get:()=>duties,set:v=>{duties=Array.isArray(v)?v:[];renderDuties()}};
 function renderDuties(){$('#duties').innerHTML=DUTIES.map((t,i)=>`<li><label><input type="checkbox" data-d="${i}"${duties.includes(i)?' checked':''}><span>${t}</span></label></li>`).join('')}
 $('#duties').addEventListener('change',e=>{const i=+e.target.dataset.d;duties=e.target.checked?[...new Set([...duties,i])]:duties.filter(x=>x!==i);LS.set('duties2',duties);
   if(e.target.checked)burstEl(e.target,16);
@@ -1835,6 +1884,7 @@ $('#lvls').innerHTML=LVL.map((l,i)=>`<label class="lvl"><input type="radio" name
 let letters=LS.get('letters2',null)||[{id:uid(),name:'Baltazar',text:'Letos jsem byl hodný. Skoro. Ten zvratek na koberci se nepočítá, ten tam byl už předtím. Přeji si granule (ty za dva tisíce, jiné nežeru), aby veterina byla až po Novém roce a aby Ginny bydlela hodně daleko.\nTvůj hladový Baltazar',lvl:'zazrak',at:Date.now()-864e5*2}];
 letters.forEach(l=>{if(typeof l.text==='string')l.text=l.text.replace(/^\s*Milý Ježíšku,?\s*\n/,'')});
 const saveLetters=()=>LS.set('letters2',letters);
+SB.reg.letters2={mode:'list',get:()=>letters,set:v=>{letters=v;renderLetters()}};
 const lvlOf=id=>LVL.find(l=>l.id===id)||LVL[0];
 const sealSvg=(c,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" style="color:${c}" aria-hidden="true"><use href="#seal"/></svg>`;
 (function sealEdge(){let p='';const n=22;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,r=44+(i%2?3.5:-1.5)+Math.sin(i*2.3)*1.5;p+=(i?'L':'M')+(50+Math.cos(a)*r).toFixed(1)+' '+(50+Math.sin(a)*r).toFixed(1)}$('#sealEdge').setAttribute('d',p+'Z')})();
@@ -1889,6 +1939,7 @@ const W0=[
 ];
 let wishes=LS.get('wishes2',null)||W0.map(w=>({id:uid(),...w}));
 const saveWishes=()=>LS.set('wishes2',wishes);
+SB.reg.wishes2={mode:'list',get:()=>wishes,set:v=>{wishes=v;renderWishTabs();renderWishes()}};
 let wTab='all',wShowAll=false;
 function renderWishTabs(){if(wTab!=='all'&&!fam.some(f=>f.id===wTab))wTab=fam.length?fam[0].id:'all';const tabs=[{id:'all',name:'Celá rodina'},...fam];
   $('#wTabs').innerHTML=tabs.map(t=>{const n=t.id==='all'?wishes.length:wishes.filter(w=>w.m===t.id).length;return `<button class="chip" type="button" role="tab" aria-pressed="${wTab===t.id}" aria-selected="${wTab===t.id}" data-t="${esc(t.id)}">${esc(t.name)} <span style="opacity:.6">${n}</span></button>`}).join('');requestAnimationFrame(wFit)}
@@ -1929,6 +1980,7 @@ const F0=[
 let films=LS.get('films3',null)||F0.map(([t,y,m,dd,w,o])=>({id:uid(),t,y,m,d:dd,w,o:o||''}));
 films.forEach(f=>{if(Array.isArray(f.m))f.m=f.m.map(x=>x==='Kouzelná'?'Pohádková':x)});
 const saveFilms=()=>LS.set('films3',films);
+SB.reg.films3={mode:'list',get:()=>films,set:v=>{films=v;renderFilms()}};
 const MOODS=['Vše','Klasika','Komedie','Pohádková','Na programu'];let mood='Vše',salAll=false;const SALN=6;
 function renderFilms(){
   $('#moods').innerHTML=MOODS.map(m=>`<button class="chip" type="button" aria-pressed="${m===mood}" data-m="${m}">${m==='Na programu'?'★ ':''}${m}</button>`).join('');
@@ -2046,6 +2098,7 @@ newsN();
 
 /* ---------- KABINET: BALTAZAR ---------- */
 let pukes=LS.get('pukes',0);const PUKE=120;
+SB.reg.pukes={mode:'val',get:()=>pukes,set:v=>{pukes=+v||0;renderBalt()}};
 function renderBalt(){const now=new Date(),y0=new Date(now.getFullYear(),0,1),y1=new Date(now.getFullYear()+1,0,1);
   const gran=24000*(now-y0)/(y1-y0),tot=gran+pukes*PUKE;
   $('#balt').textContent=tot.toLocaleString('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' Kč';
@@ -2057,6 +2110,7 @@ renderBalt();setInterval(renderBalt,1000);
 /* ---------- KABINET: GINNY ---------- */
 const VICT=[['slepice','Slepice'],['kocky','Kočky'],['jezci','Ježci']];
 let vict=LS.get('vict',{slepice:6,kocky:3,jezci:4});
+SB.reg.vict={mode:'val',get:()=>vict,set:v=>{vict=v||{};renderVict()}};
 function renderVict(){$('#vict').innerHTML=VICT.map(([k,n])=>`<li><span>${n}</span><b>${vict[k]||0}</b><button class="btn small red" type="button" data-v="${k}">Přidat oběť</button></li>`).join('');
   const l=(vict.slepice||0)*2.5;$('#broth').textContent=`Potenciál vývaru: ${l.toLocaleString('cs-CZ')} l. Ginny je motivovaná pokračovat.`}
 $('#vict').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;vict[b.dataset.v]=(vict[b.dataset.v]||0)+1;LS.set('vict',vict);renderVict();burstEl(b,18);
@@ -2110,6 +2164,7 @@ zInfo();if(RM)zHide();else setInterval(zTick,250);
 /* ---------- KABINET: UBRUS ---------- */
 const STAINS={omacka:['Svíčková omáčka','#9a5a22'],vino:['Červené víno','#7a1030'],salat:['Bramborový salát','#d9c27a'],ryba:['Ryba','#b8a77a'],vajecnak:['Vaječňák','#e6c64a'],kafe:['Kafe','#5a3a1c'],cukrovi:['Drobky z cukroví','#c8954a']};
 let stainT='omacka',stains=LS.get('stains',[]);
+SB.reg.stains={mode:'val',get:()=>stains,set:v=>{stains=Array.isArray(v)?v:[];renderStains()}};
 $('#stainPick').innerHTML=Object.entries(STAINS).map(([k,[n,c]])=>`<button class="chip" type="button" data-s="${k}" aria-pressed="${k===stainT}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};margin-right:6px"></span>${n}</button>`).join('');
 function stainEl(st){const [x,y,t,r,sz]=st;const c=(STAINS[t]||STAINS.omacka)[1];
   if(t==='cukrovi')return `<span class="stain" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;background:radial-gradient(circle at 20% 30%,${c} 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,${c} 0 3px,transparent 4px),radial-gradient(circle at 45% 70%,${c} 0 2px,transparent 3px),radial-gradient(circle at 85% 75%,${c} 0 2px,transparent 3px)"></span>`;
@@ -2246,18 +2301,31 @@ $('#doorSign').addEventListener('click',e=>{const sg=e.currentTarget;clickSnd();
 const VYZVY=['Vyfoť nejhorší fotku dne. Čím horší, tím lepší.','Vyfoť sváteční ubrus. Je ještě čistý? Bez důkazu se to nestalo.','Zachyť Michala u televize, jak „nespí“.','Vyfoť nejošklivější kus cukroví v domě.','Vyfoť Baltazara při činu. Jakémkoli.','Vyfoť, kde právě leží Žofka.','Vyfoť prázdnou krabičku od babiččiných prášků. Jako důkaz, že je vzala.','Vyfoť, jak dnes zaparkovala Kateřina.','Vyfoť nejhorší vánoční svetr v domě. Svůj se nepočítá. Nebo jo.','Vyfoť Pavla, jak se usmívá. Pokud to vůbec jde.','Najdi Miu dřív než Kristiánek a vyfoť ji jako důkaz.','Vyfoť Malvínu. Fotka platí jen s kočkou, ne s rozmazanou šmouhou.','Vyfoť Ester, jak sedí a odpočívá. Ha ha.','Vyfoť kuchyň po pečení. Než to někdo uklidí.','Vyfoť Michala ml. bez mobilu v ruce.'];
 const vyDay=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
 const vyKey=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
-let vyz=LS.get('vyzva',{});
-function renderVyzva(){const k=vyKey(),t=VYZVY[vyDay()%VYZVY.length],cur=vyz[k];
-  $('#vyText').textContent=t;$('#vyDone').textContent=cur?(cur.img?'Splněno s důkazem. Síň hanby děkuje.':'Splněno. Bez důkazu, ale věříme ti. Trochu.'):'Zatím nesplněno. Den je ale ještě dlouhý.';
+let vyz=LS.get('vyzva',{}),fotos=LS.get('foto',[]);
+SB.reg.foto={mode:'list',get:()=>fotos,set:v=>{fotos=v;renderVyzva()}};
+const vyDate=x=>x.split('-').reverse().slice(0,2).join('. ')+'.';
+function renderVyzva(){const k=vyKey(),t=VYZVY[vyDay()%VYZVY.length],cur=vyz[k],mine=SB.me&&fotos.some(f=>f.d===k&&f.by===SB.me);
+  $('#vyText').textContent=t;$('#vyDone').textContent=mine||cur&&cur.img?'Splněno s důkazem. Síň hanby děkuje.':cur?'Splněno. Bez důkazu, ale věříme ti. Trochu.':'Zatím nesplněno. Den je ale ještě dlouhý.';
+  $('#vySub').textContent=SB.me?'Každý den nová. Splň ji a přidej důkaz do Síně hanby. Fotky uvidí celá rodina. Tak bacha, co fotíš.':'Každý den nová. Splň ji a přidej důkaz do Síně hanby. Bez přihlášení zůstávají fotky jen v tomhle prohlížeči. Přihlas se nahoře a uvidí je celá rodina.';
+  const g=$('#vyGal');
+  if(SB.me){const L=[...fotos].sort((a,b)=>(b._t||0)-(a._t||0)).slice(0,36);
+    g.innerHTML=L.length?L.map(f=>`<figure class="ld" data-path="${esc(f.path)}"><img alt="Důkaz ze dne ${esc(f.d)} od ${esc(famName(f.by))}"><figcaption>${esc(vyDate(f.d))} · ${esc(famName(f.by))} · ${esc(f.t||'')}</figcaption><button class="x" type="button" data-fdel="${esc(f.id)}" aria-label="Smazat fotku">×</button></figure>`).join(''):'<p class="sub">Síň hanby je zatím prázdná. Buď první.</p>';
+    $$('figure[data-path]',g).forEach(fg=>SB.photo&&SB.photo(fg.dataset.path).then(u=>{const im=fg.querySelector('img');if(u&&im){im.src=u;fg.classList.remove('ld')}}).catch(()=>{}));return}
   const days=Object.keys(vyz).filter(x=>vyz[x].img).sort((a,b)=>new Date(b)-new Date(a));
-  $('#vyGal').innerHTML=days.length?days.map(x=>`<figure><img src="${vyz[x].img}" alt="Důkaz ze dne ${esc(x)}"><figcaption>${esc(x.split('-').reverse().slice(0,2).join('. '))}. · ${esc(vyz[x].t||'')}</figcaption><button class="x" type="button" data-vydel="${esc(x)}" aria-label="Smazat fotku">×</button></figure>`).join(''):'<p class="sub">Síň hanby je zatím prázdná. Buď první.</p>'}
-function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=720,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+  g.innerHTML=days.length?days.map(x=>`<figure><img src="${vyz[x].img}" alt="Důkaz ze dne ${esc(x)}"><figcaption>${esc(vyDate(x))} · ${esc(vyz[x].t||'')}</figcaption><button class="x" type="button" data-vydel="${esc(x)}" aria-label="Smazat fotku">×</button></figure>`).join(''):'<p class="sub">Síň hanby je zatím prázdná. Buď první.</p>'}
+function shrinkC(file,m){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c)};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+const shrink=async file=>(await shrinkC(file,720)).toDataURL('image/jpeg',.72);
 function saveVyz(){const ks=Object.keys(vyz).filter(x=>vyz[x].img).sort((a,b)=>new Date(b)-new Date(a));ks.slice(8).forEach(x=>delete vyz[x].img);
   try{localStorage.setItem('akm_vyzva',JSON.stringify(vyz));return true}catch(e){return false}}
-$('#vyFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const img=await shrink(f);const k=vyKey();vyz[k]={img,t:VYZVY[vyDay()%VYZVY.length].split('.')[0]};
-  if(!saveVyz()){delete vyz[k].img;saveVyz();toast('Fotka je moc velká, prohlížeč ji neuloží. Zkus menší.')}else toast('Důkaz uložen do Síně hanby.');renderVyzva()}catch(err){toast('Tuhle fotku neumím přečíst. Zkus jinou.')}e.target.value=''});
+$('#vyFile').addEventListener('change',async e=>{const inp=e.target,f=inp.files&&inp.files[0];if(!f)return;const k=vyKey(),tt=VYZVY[vyDay()%VYZVY.length].split('.')[0];
+  if(SB.me&&SB.upload){try{toast('Nahrávám důkaz. Chvilku strpení.');const c=await shrinkC(f,1280);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+      const path=await SB.upload(blob);fotos.push({id:uid(),d:k,t:tt,by:SB.me,path,_t:Date.now()});LS.set('foto',fotos);vyz[k]=vyz[k]||{t:tt};saveVyz();renderVyzva();toast('Důkaz visí v Síni hanby. Vidí ho celá rodina.')}
+    catch(err){toast('Fotku se nepodařilo nahrát. Zkus to znovu, až bude lepší signál.')}inp.value='';return}
+  try{const img=await shrink(f);vyz[k]={img,t:tt};
+  if(!saveVyz()){delete vyz[k].img;saveVyz();toast('Fotka je moc velká, prohlížeč ji neuloží. Zkus menší.')}else toast('Důkaz uložen do Síně hanby.');renderVyzva()}catch(err){toast('Tuhle fotku neumím přečíst. Zkus jinou.')}inp.value=''});
 $('#vyOk').addEventListener('click',e=>{const k=vyKey();vyz[k]=vyz[k]||{t:VYZVY[vyDay()%VYZVY.length].split('.')[0]};saveVyz();renderVyzva();burstEl(e.currentTarget,30)});
-$('#vyGal').addEventListener('click',e=>{const b=e.target.closest('[data-vydel]');if(!b)return;confirm2(b,'?',()=>{delete vyz[b.dataset.vydel];saveVyz();renderVyzva()})});
+$('#vyGal').addEventListener('click',e=>{const b=e.target.closest('[data-vydel]');if(b){confirm2(b,'?',()=>{delete vyz[b.dataset.vydel];saveVyz();renderVyzva()});return}
+  const fb=e.target.closest('[data-fdel]');if(fb)confirm2(fb,'?',()=>{const f=fotos.find(x=>x.id===fb.dataset.fdel);fotos=fotos.filter(x=>x!==f);LS.set('foto',fotos);renderVyzva();if(f&&SB.unlink)SB.unlink(f.path)})});
 renderVyzva();
 /* ===== JSOU VŠICHNI? ===== */
 const GOMISS={malvina:'Malvína se mezitím vypařila. Naposledy viděna na sousedově plotě.',mia:'Mia zůstala pod gaučem. Kristiánek odmítá nastoupit.',maybe:'Maybe je pod autem. Startovat se nedoporučuje.',zofka:'Žofka zalezla do sprchového koutu. Zase.'};
@@ -2288,6 +2356,7 @@ const GWHO=['terezie','pavel','babicka','ester','michal','michalml','katerina','
 const GREV=['Vzkřísit nejde. Projekt se otočil v hrobě a spí dál.','Zapsáno do studnice nápadů. Termín: příští rok. Nebo ten další.','Projekt se na chvíli posadil, zívl a lehl si zpátky.','Vzkříšení schváleno. Začne se hned, jak Terezie dočte knihu č. 6.'];
 let graves=LS.get('graves',null)||G0.map(g=>({...g}));
 const gName=id=>id?famName(id):'Archiv rodiny';
+SB.reg.graves={mode:'list',get:()=>graves,set:v=>{graves=v;renderGraves()}};
 function renderGraves(fresh){
   $('#gCount').textContent=graves.length;
   $('#graves').innerHTML=graves.map(g=>`<div class="grave${g.id===fresh?' new':''}"><span class="rip">R.I.P.</span><b>${esc(g.name)}</b><i>${g.epi?esc(g.epi):'Nedokončeno.'}</i><small>${g.y} · pohřbil(a): ${esc(gName(g.who))}</small><span class="gact"><button type="button" data-rev="${g.id}">Vzkřísit</button><button type="button" data-del="${g.id}" aria-label="Odstranit hrob">×</button></span></div>`).join('');
@@ -2328,6 +2397,7 @@ renderGraves();
   const monK=d=>{d=new Date(d);return d.getFullYear()+'-'+(d.getMonth()+1)};
   let K=LS.get('klid',null);if(!K){K={since:day0(new Date()).toISOString(),rec:0,log:[]};LS.set('klid',K)}
   const save=()=>LS.set('klid',K);
+  SB.reg.klid={mode:'val',get:()=>K,set:v=>{if(v&&v.since){K=v;K.log=K.log||[];render()}}};
   const days=()=>Math.max(0,Math.round((day0(new Date())-day0(K.since))/864e5));
   const LOC=['lednu','únoru','březnu','dubnu','květnu','červnu','červenci','srpnu','září','říjnu','listopadu','prosinci'];const MON=['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
   function render(){
@@ -2420,6 +2490,120 @@ renderGraves();
     else out.textContent=a[3]+' Pavel: '+pick(RE);
     out.classList.remove('angry');void out.offsetWidth;out.classList.add('angry');LS.set('pavel',P);render()});
   setInterval(()=>{if(mad>0){mad=Math.max(0,mad-1);render()}},1500);render();
+})();
+
+/* ===== RODINNÝ ÚČET A SDÍLENÁ DATA (Supabase) ===== */
+(function(){
+  const URL='https://fhcspcttdwspmjvrnruq.supabase.co',KEY='sb_publishable_f-hgRdAYPtFfPH-NM2QzWA_JmWwTJIE',BUCKET='fotky',DOM='nedokonceno.cz';
+  const ACC=[['ester','ester'],['michal','michal-st'],['michalml','michal-ml'],['katerina','katerina'],['terezie','terezie'],['pavel','pavel'],['babicka','babicka'],['kristianek','kristianek']];
+  const byMail=m=>{const a=ACC.find(x=>x[1]+'@'+DOM===String(m||'').toLowerCase());return a?a[0]:null};
+  let S=LS.get('sbs',null),state='off',lastOk=0,lastPush=0,pushing=false,again=false,pT=null,firstDone=false;
+  const snap={},snapStr={};
+  const btn=$('#acct'),M=$('#acctM');
+
+  /* --- spojení --- */
+  async function authCall(grant,body){
+    const r=await fetch(`${URL}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error_description||j.msg||j.message||('HTTP '+r.status));e.status=r.status;e.auth=true;throw e}
+    const who=byMail(j.user&&j.user.email);
+    S={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1000,who};LS.set('sbs',S);return S}
+  let refreshing=null;
+  function refresh(){if(!refreshing)refreshing=authCall('refresh_token',{refresh_token:S.r}).catch(e=>{if(e.auth&&e.status>=400&&e.status<500)logout(true);throw e}).finally(()=>{refreshing=null});return refreshing}
+  async function api(method,path,body,headers={},raw=false){
+    if(!S)throw new Error('odhlášeno');
+    if(S.x-90000<Date.now())await refresh();
+    const go=()=>{const h={apikey:KEY,Authorization:'Bearer '+S.a,...headers};let b=body;
+      if(b!==undefined&&!(b instanceof Blob)){h['Content-Type']='application/json';b=JSON.stringify(b)}
+      return fetch(URL+path,{method,headers:h,body:b})};
+    let r=await go();
+    if(r.status===401){await refresh();r=await go()}
+    if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(t||('HTTP '+r.status));e.status=r.status;throw e}
+    if(raw)return r;const t=await r.text();return t?JSON.parse(t):null}
+
+  /* --- stav a tlačítko --- */
+  function setState(s){state=s;btn.classList.toggle('in',!!SB.me);btn.classList.toggle('err',s==='err');
+    $('#acctI').textContent=SB.me?famName(SB.me).charAt(0):'';
+    btn.setAttribute('aria-label',SB.me?`Rodinný účet: ${famName(SB.me)}`:'Rodinný účet: přihlásit se');
+    btn.title=SB.me?(s==='err'?'Nejde se spojit. Ukládám zatím u tebe.':`Přihlášen/a: ${famName(SB.me)}`):'Přihlásit se';
+    const sy=$('#acctSync');if(sy)sy.textContent=s==='err'?'Teď se nejde spojit s rodinným serverem. Všechno se zatím ukládá u tebe a pošle se, jakmile to půjde.':lastOk?`Všechno sdílené s rodinou. Naposledy srovnáno v ${new Date(lastOk).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})}.`:'Načítám, co rodina mezitím vyvedla…'}
+
+  /* --- seznamy a hodnoty --- */
+  const canon=a=>JSON.stringify([...a].sort((x,y)=>(x._t||0)-(y._t||0)||String(x.id).localeCompare(String(y.id))));
+  function stampList(c,arr){let mn=Infinity,mx=-Infinity;arr.forEach(it=>{if(it._t!=null){mn=Math.min(mn,it._t);mx=Math.max(mx,it._t)}});
+    if(mn===Infinity){const b=Date.now()-arr.length*1000;arr.forEach((it,i)=>{it._t=b+i*1000});return}
+    arr.forEach((it,i)=>{if(it._t==null){it._t=(i===0&&arr.length>1)?--mn:++mx;if(!it.by&&SB.me&&firstDone)it.by=SB.me}})}
+  function rows(c){const R=SB.reg[c],v=R.get(),out=[],now=new Map();
+    if(R.mode==='list'){stampList(c,v);v.forEach(it=>{const j=JSON.stringify(it);now.set(String(it.id),j);if(!snap[c]||snap[c].get(String(it.id))!==j)out.push({key:c+':'+it.id,value:it})});
+      const dels=[];if(snap[c])snap[c].forEach((j,id)=>{if(!now.has(id))dels.push(c+':'+id)});const sv=canon(v);try{localStorage.setItem('akm_'+c,JSON.stringify(v))}catch(e){}
+      return {out,dels,ok:()=>{snap[c]=now;snapStr[c]=sv}}}
+    const sv=JSON.stringify(v);return {out:[{key:c,value:v}],dels:[],ok:()=>{snapStr[c]=sv}}}
+  async function send(ups,dels){const t=new Date().toISOString();
+    for(let i=0;i<ups.length;i+=200)await api('POST','/rest/v1/kv',ups.slice(i,i+200).map(u=>({...u,updated_by:SB.me,updated_at:t})),{Prefer:'resolution=merge-duplicates,return=minimal'});
+    for(let i=0;i<dels.length;i+=60)await api('DELETE','/rest/v1/kv?key=in.'+encodeURIComponent('('+dels.slice(i,i+60).map(k=>'"'+k.replace(/"/g,'')+'"').join(',')+')'),undefined,{Prefer:'return=minimal'})}
+
+  async function push(){if(!SB.me||!firstDone)return;if(pushing){again=true;return}pushing=true;
+    const cs=[...SB.dirty];SB.dirty.clear();const ups=[],dels=[],oks=[];
+    cs.forEach(c=>{const r=rows(c);ups.push(...r.out);dels.push(...r.dels);oks.push(r.ok)});
+    try{await send(ups,dels);oks.forEach(f=>f());lastPush=Date.now();lastOk=Date.now();setState('ok')}
+    catch(e){cs.forEach(c=>SB.dirty.add(c));setState(S?'err':'off');clearTimeout(pT);pT=setTimeout(push,12000)}
+    pushing=false;if(again||SB.dirty.size&&state!=='err'){again=false;kick()}}
+  function kick(){clearTimeout(pT);pT=setTimeout(push,650)}
+  SB.kick=kick;
+
+  function apply(c,v){const R=SB.reg[c];SB.applying=true;
+    try{R.set(v);localStorage.setItem('akm_'+c,JSON.stringify(R.get()))}catch(e){console.warn('sync',c,e)}finally{SB.applying=false}}
+  async function pull(){if(!SB.me)return;const t0=Date.now();let data;
+    try{data=await api('GET','/rest/v1/kv?select=key,value')}catch(e){setState(S?'err':'off');return}
+    if(!SB.me||t0<lastPush||pushing)return;
+    const seeded=new Set(),lists={},vals={};
+    data.forEach(r=>{const k=r.key;if(k.startsWith('seed:')){seeded.add(k.slice(5));return}const i=k.indexOf(':');if(i<0)vals[k]=r.value;else(lists[k.slice(0,i)]=lists[k.slice(0,i)]||[]).push(r.value)});
+    const seedUps=[],seedOk=[];
+    for(const c of Object.keys(SB.reg)){const R=SB.reg[c];if(SB.dirty.has(c))continue;
+      if(!seeded.has(c)){const r=rows(c);seedUps.push(...r.out,{key:'seed:'+c,value:true});seedOk.push(r.ok);continue}
+      if(R.mode==='list'){const v=(lists[c]||[]).sort((a,b)=>(a._t||0)-(b._t||0)||String(a.id).localeCompare(String(b.id)));
+        const s=canon(v);snap[c]=new Map(v.map(it=>[String(it.id),JSON.stringify(it)]));if(snapStr[c]===s)continue;snapStr[c]=s;apply(c,v)}
+      else if(c in vals){const s=JSON.stringify(vals[c]);if(snapStr[c]===s)continue;snapStr[c]=s;apply(c,vals[c])}}
+    if(seedUps.length){try{await send(seedUps,[]);seedOk.forEach(f=>f());lastPush=Date.now()}catch(e){setState('err');return}}
+    firstDone=true;SB.ready=true;lastOk=Date.now();setState('ok');if(SB.dirty.size)kick()}
+
+  /* --- fotky --- */
+  const pc=new Map(),URL_=window.URL;
+  SB.photo=path=>{if(!pc.has(path))pc.set(path,api('GET',`/storage/v1/object/authenticated/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`,undefined,{},true).then(r=>r.blob()).then(b=>URL_.createObjectURL(b)).catch(e=>{pc.delete(path);throw e}));return pc.get(path)};
+  SB.upload=async blob=>{const path=`${ACC.find(a=>a[0]===SB.me)[1]}/${vyKey()}-${uid()}.jpg`;
+    await api('POST',`/storage/v1/object/${BUCKET}/${path}`,blob,{'Content-Type':'image/jpeg','x-upsert':'true'});return path};
+  SB.unlink=path=>api('DELETE',`/storage/v1/object/${BUCKET}/${path}`).catch(()=>{});
+
+  /* --- přihlášení --- */
+  let pickW=LS.get('sbw',null);
+  function renderPick(){$('#acctWho').innerHTML=ACC.map(([id])=>`<button class="chip" type="button" role="radio" aria-checked="${pickW===id}" aria-pressed="${pickW===id}" data-a="${id}">${esc(famName(id))}</button>`).join('');
+    const a=ACC.find(x=>x[0]===pickW);$('#acctUser').value=a?a[1]+'@'+DOM:''}
+  function renderAcct(){const on=!!SB.me;$('#acctForm').hidden=on;$('#acctIn').hidden=!on;$('#acctT').textContent=on?'Vítej doma':'Kdo jsi?';
+    if(on)$('#acctName').textContent=famName(SB.me);else renderPick();setState(state)}
+  function afterLogin(){SB.me=S.who;firstDone=false;SB.ready=false;for(const k in snap)delete snap[k];for(const k in snapStr)delete snapStr[k];
+    setState('ok');renderBet();renderVyzva();pull()}
+  function logout(silent){S=null;SB.me=null;SB.ready=false;firstDone=false;SB.dirty.clear();try{localStorage.removeItem('akm_sbs')}catch(e){}
+    pc.forEach(p=>p.then(u=>URL_.revokeObjectURL(u)).catch(()=>{}));pc.clear();setState('off');renderAcct();renderBet();renderVyzva();
+    if(!silent)toast('Odhlášeno. Od teď se všechno ukládá jen v tomhle prohlížeči.')}
+  btn.addEventListener('click',()=>{renderAcct();$('#acctMsg').textContent='';$('#acctMsg').className='acctmsg';openModal('#acctM');
+    setTimeout(()=>{if(!SB.me)(pickW?$('#acctPw'):$('#acctWho .chip')).focus()},60)});
+  $('#acctWho').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;pickW=b.dataset.a;LS.set('sbw',pickW);renderPick();$('#acctPw').focus()});
+  $('#acctForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#acctMsg'),go=$('#acctGo'),pw=$('#acctPw');msg.className='acctmsg';
+    const a=ACC.find(x=>x[0]===pickW);if(!a){msg.textContent='Nejdřív vyber, kdo jsi. Nikdo jiný to za tebe neví.';return}
+    if(!pw.value){msg.textContent='Bez hesla dál nepustím. Ani babičku.';pw.focus();return}
+    go.disabled=true;msg.textContent='Odemykám…';
+    try{await authCall('password',{email:a[1]+'@'+DOM,password:pw.value});pw.value='';
+      if(!S.who){msg.textContent='Tenhle účet na webu neznám.';S=null;try{localStorage.removeItem('akm_sbs')}catch(_){};return}
+      afterLogin();renderAcct();closeModal('#acctM');toast(`Přihlášeno: ${famName(SB.me)}. Co přidáš, uvidí celá rodina.`)}
+    catch(err){msg.textContent=err.auth?'Špatné heslo. Nebo tenhle člověk ještě nemá účet.':'Nejde se spojit s rodinným serverem. Zkontroluj internet a zkus to znovu.'}
+    finally{go.disabled=false}});
+  $('#acctOut').addEventListener('click',e=>{api('POST','/auth/v1/logout').catch(()=>{});logout();closeModal('#acctM')});
+
+  /* --- pravidelné srovnání --- */
+  setInterval(()=>{if(SB.me&&!document.hidden&&!pushing)pull()},15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SB.me)pull()});
+  addEventListener('online',()=>{if(SB.me){pull();kick()}});
+
+  if(S&&S.who&&S.r){afterLogin()}else{S=null;setState('off')}
 })();
 }
 </script></body></html>
