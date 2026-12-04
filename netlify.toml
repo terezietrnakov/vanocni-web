@@ -1,0 +1,10 @@
+# Netlify: zveřejní jen hotový web (index.html + robots.txt), zdrojáky ne.
+[build]
+  command = "mkdir -p dist && cp index.html robots.txt dist/"
+  publish = "dist"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet, noimageindex"
+    Referrer-Policy = "no-referrer"
