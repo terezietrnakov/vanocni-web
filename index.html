@@ -1745,7 +1745,8 @@ function drawMap(){
     o+=`<circle cx="${x1}" cy="${y1}" r="4" fill="${c}"/>`};
   const room=(k,x,y,w,h,label,lc)=>{rooms+=`<g class="room${activeRoom===k?' on':''}" data-room="${k}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`;
     if(label)tx(x+10,y+24,label,lc||C.blk,20);
-    if(oath){fam.filter(f=>f.room===k).forEach((f,i)=>{names+=`<text x="${x+w-10}" y="${y+48+i*19}" fill="${C.pink}" font-size="18" text-anchor="end" stroke="#fffdf5" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${esc(f.name)}</text>`})}};
+    if(oath){const small=h<70;fam.filter(f=>f.room===k).forEach((f,i)=>{const tw=Math.round(String(f.name).length*9.6+16),ty=small?y-12-i*26:y+50+i*26,tx2=small?x+w/2+tw/2:x+w-8;
+      names+=`<g class="fname"><rect x="${tx2-tw}" y="${ty-18}" width="${tw}" height="24" rx="12" fill="#fffdf5" stroke="${C.pink}" stroke-width="2.5"/><text x="${tx2-tw/2}" y="${ty}" fill="${C.pink}" font-size="18" text-anchor="middle">${esc(f.name)}</text></g>`})}};
   // doodles
   const tree=(x,y)=>{ln(`M${x} ${y-62} L${x-34} ${y} L${x+34} ${y}Z`,C.grn,5,'#8ce99a');ln(`M${x} ${y-40} L${x-24} ${y-14}M${x} ${y-40} L${x+22} ${y-12}`,C.grn,3);ln(`M${x-4} ${y} v12 h8 v-12`,C.br,4);
     o+=`<path d="M${x} ${y-80}l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${C.yel}" stroke="${C.org}" stroke-width="2"/>`;[[-12,-20,C.red],[10,-30,C.blu],[-2,-10,C.yel],[18,-8,C.red],[-20,-6,C.pur]].forEach(([a,b,c])=>o+=`<circle cx="${x+a}" cy="${y+b}" r="5" fill="${c}"/>`)};
@@ -1800,7 +1801,7 @@ function drawMap(){
     arrow(118,440,200,YB-4,C.blu,30);tx(8,408,'autíčka',C.blu,26);tx(8,434,'(všude)',C.blu,22);
     arrow(118,330,190,YM+80,C.pur,-20);tx(4,300,'ovladač pod',C.pur,24);tx(4,324,'dohledem',C.pur,24);
     arrow(660,250,520,YM-50,C.grn,-30);tx(596,196,'Xbox',C.grn,26);tx(596,222,'zapnutý',C.grn,26);
-    arrow(640,450,398,YB-30,'#a0522d',-40);tx(590,410,'Ginny spí',C.br,26);tx(590,436,'nešlapat!',C.br,26);
+    arrow(640,426,398,YB-30,'#a0522d',-40);tx(590,386,'Ginny spí',C.br,26);tx(590,412,'nešlapat!',C.br,26);
     room('t_dvur',600,YB-56,150,56,'',null);chick(650,YB);chick(700,YB+4);tx(676,YB+34,'dvůr',C.org,20,'middle');
     room('t_chodnik',X0,YB,X1-X0,26,'',null);tx(380,YB+22,'chodník (vysát!)',C.blk,18,'middle');
     room('t_kauf',20,YB+8,140,48,'',null);tx(20,YB+40,'→ Kaufland',C.pink,20);
