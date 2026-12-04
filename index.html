@@ -906,6 +906,10 @@ body{max-width:100%;position:relative}
 .cell .bby{display:block;margin-top:3px;font:600 10px 'Manrope',sans-serif;opacity:.75;letter-spacing:0}
 .vywho:empty{display:none}.vywho{color:var(--gold2,#f3dc95)}
 .flast b{color:var(--gold2,#f3dc95);font-weight:600}
+.dutym .mbox{width:min(440px,100%);text-align:center}
+.dutym h2{font-size:clamp(22px,3.4vw,30px);margin:8px 0 6px}
+.dutym .lead2{font-size:21px;margin:0 0 18px}
+.dutym .row{justify-content:center;gap:12px;flex-wrap:wrap}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1438,6 +1442,15 @@ body{max-width:100%;position:relative}
   </div>
 </div>
 
+<div class="modal dutym" id="dutyM" hidden>
+  <div class="mbox card still" role="alertdialog" aria-modal="true" aria-labelledby="dutyT" aria-describedby="dutyQ">
+    <div class="kicker">Kontrola kvality</div>
+    <h2 id="dutyT"></h2>
+    <p class="lead2" id="dutyQ"></p>
+    <div class="row"><button class="btn" type="button" id="dutyYes">Ano, fakt</button><button class="btn ghost" type="button" id="dutyNo">Ne, zapracujeme na tom</button></div>
+  </div>
+</div>
+
 <div class="modal" id="readM" hidden>
   <div class="mbox parch readl" role="dialog" aria-modal="true" aria-label="Dopis Ježíškovi" id="readBox"></div>
 </div>
@@ -1875,10 +1888,17 @@ const DUTIES=['Stromeček svítí','Hříbková polévka připravena','Ryba je h
 let duties=LS.get('duties2',[]);
 SB.reg.duties2={mode:'val',get:()=>duties,set:v=>{duties=Array.isArray(v)?v:[];renderDuties()}};
 function renderDuties(){$('#duties').innerHTML=DUTIES.map((t,i)=>`<li><label><input type="checkbox" data-d="${i}"${duties.includes(i)?' checked':''}><span>${t}</span></label></li>`).join('')}
-$('#duties').addEventListener('change',e=>{const i=+e.target.dataset.d;duties=e.target.checked?[...new Set([...duties,i])]:duties.filter(x=>x!==i);LS.set('duties2',duties);
-  if(e.target.checked)burstEl(e.target,16);
+const DUTYQ=['Opravdu? Už to někdo zkoušel zapnout?','Kulička pepře vyjde na každého?','Už opravdu? Zkoušel to někdo?','Které prase?','A zbylo něco na zítra?','A je u toho Kateřina?'];
+const DUTYY=['Ano, svítí','Vyjde','Fakt hotová','Přiznávám se','Něco zbylo','Je, odříká to'];
+function dutyAsk(i){return new Promise(res=>{const m=$('#dutyM');$('#dutyT').textContent=DUTIES[i];$('#dutyQ').textContent=DUTYQ[i]||'Opravdu?';$('#dutyYes').textContent=DUTYY[i]||'Ano, fakt';
+  m.hidden=false;setTimeout(()=>$('#dutyYes').focus(),30);const done=v=>{m.hidden=true;$('#dutyYes').onclick=$('#dutyNo').onclick=m.onclick=m.onkeydown=null;res(v)};
+  $('#dutyYes').onclick=()=>done(true);$('#dutyNo').onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)};m.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}}})}
+$('#duties').addEventListener('change',async e=>{const cb=e.target,i=+cb.dataset.d;
+  if(cb.checked){cb.checked=false;if(!await dutyAsk(i)){cb.focus();return}cb.checked=true}
+  duties=cb.checked?[...new Set([...duties,i])]:duties.filter(x=>x!==i);LS.set('duties2',duties);
+  if(cb.checked)burstEl(cb,16);
   if(duties.length===DUTIES.length)toast('Operace ho-ho-ho splněna. Vánoce proběhly přesně podle tradice. Bohužel.');
-  else if(e.target.checked&&i===3)toast('Ubrus padl. Kdo vsadil správně, hlaste se u pokladny.')});
+  else if(cb.checked&&i===3)toast('Ubrus padl. Kdo vsadil správně, hlaste se u pokladny.')});
 renderDuties();
 
 /* ---------- ODPOČET ---------- */
