@@ -453,7 +453,7 @@ function tick(){
   $('#cdD').textContent=D;$('#cdH').textContent=String(Hh).padStart(2,'0');$('#cdM').textContent=String(M).padStart(2,'0');$('#cdS').textContent=String(S).padStart(2,'0');
   $('#cdDl').textContent=pl(D,'den','dny','dní');$('#cdHl').textContent=pl(Hh,'hodina','hodiny','hodin');$('#cdMl').textContent=pl(M,'minuta','minuty','minut');$('#cdSl').textContent=pl(S,'sekunda','sekundy','sekund');
   const wd=t.toLocaleDateString('cs-CZ',{weekday:'long'});
-  $('#cdFoot').textContent=`Štědrý den ${ty} připadá na ${wd}. Písek se sype od 1. prosince. Nervy od listopadu.`;
+  $('#cdFoot').textContent=`Štědrý den ${ty} připadá na ${wd}. Písek se sype od 1.\u00a0prosince. Nervy od listopadu.`;
   const start=new Date(ty,11,1);setSand(Math.min(1,Math.max(0,(t-now)/(t-start))));
 }
 function setSand(f){const top=$('#sTop'),bot=$('#sBot');const h1=104*f,h2=104*(1-f);top.setAttribute('y',150-h1);top.setAttribute('height',h1);bot.setAttribute('y',266-h2);bot.setAttribute('height',h2);$('#sStream').style.opacity=f>0&&f<1?1:0}
@@ -748,10 +748,10 @@ renderMia();hideMia();
 
 /* ---------- KABINET: ŽOFKA ---------- */
 const zEl=$('#zofka');let zx=70,zdir=1,zHid=null,zFound=LS.get('zofka',0);ST.seed('zof',zFound);
-const ZSPOTS=[['#kotlik .card','do kuchařky. Ginny se rozhodla, že bude dnes polévka želví.'],['#mesec .wishes','do Punčochy mezi dárky.'],['#sal .films','za Pelíšky.'],['#planek .kidmap','do plánku, přímo do sprchového koutu.'],['#cdCard','do přesýpacích hodin.'],['#posta .arch','do archivu dopisů. Čte cizí poštu.']];
+const ZSPOTS=[['#kotlik .card','do kuchařky. Ginny se rozhodla, že bude dnes polévka želví.'],['#mesec .wishes','do punčochy mezi dárky. Tváří se, že je taky dárek.'],['#sal .films','za Pelíšky. Kateřina ji okřikla, že jí skáče do dialogů.'],['#planek .kidmap','do plánku, přímo do sprchového koutu. Jako vždycky.'],['#cdCard','do přesýpacích hodin. Teď je jasné, proč se ty Vánoce tak vlečou.'],['#posta .arch','do archivu dopisů. Čte cizí poštu.']];
 function zInfo(){if(!$('#zofInfo'))return;$('#zofInfo').textContent=(zHid?`Žofka zalezla ${zHid}`:'Žofka je na útěku. Sleduj spodní okraj obrazovky.')+(ST.tot('zof')?` Vytažena už ${ST.tot('zof')}×.`:'')+(ST.lastTxt('zof')?` Naposled ji vytáhl/a ${ST.lastTxt('zof')}.`:'')}
 ST.on(zInfo);
-function zHide(){const [sel,name]=pick(ZSPOTS);const t=$(sel);if(!t){zx=70;return}zEl.classList.add('hid');t.append(zEl);zHid=name;zInfo();toast(`Žofka zalezla ${name}`+(sel==='#kotlik .card'?'':' Kam nemá.'))}
+function zHide(){const [sel,name]=pick(ZSPOTS);const t=$(sel);if(!t){zx=70;return}zEl.classList.add('hid');t.append(zEl);zHid=name;zInfo();toast(`Žofka zalezla ${name}`)}
 function zTick(){if(zHid||app.hidden||document.hidden)return;zx+=zdir*3;const max=innerWidth-70;
   if(zx>max||zx<64){if(Math.random()<.6){zHide();return}zdir*=-1;zx=Math.max(64,Math.min(max,zx))}
   zEl.style.left=zx+'px';zEl.classList.toggle('flip',zdir<0)}
