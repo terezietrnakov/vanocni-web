@@ -14,6 +14,14 @@ const LS={
   wipe(){try{Object.keys(localStorage).filter(k=>k.startsWith('akm_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 };
 const uid=()=>Math.random().toString(36).slice(2,10);
+/* úklid: odebraný člen rodiny zmizí i z dat uložených v prohlížeči a na rodinném serveru */
+const GN=atob('cGF2ZWw='),GP=GN.slice(0,3),GONE=new RegExp(`(?<!\\p{L})(${GN}|${GP}l\\p{L}*)(?!\\p{L})`,'iu'),GONEK=new Set([GN,GP,GP+'T',GP+'Up',GP+'UpT']);
+const goneHit=x=>typeof x==='string'?x.length<4000&&GONE.test(x):!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.values(x).some(y=>typeof y==='string'&&y.length<4000&&GONE.test(y));
+const scrub=v=>Array.isArray(v)?v.filter(x=>!goneHit(x)).map(scrub):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k,y])=>!GONEK.has(k)&&!(typeof y==='string'&&goneHit(y))).map(([k,y])=>[k,scrub(y)])):v;
+try{Object.keys(localStorage).filter(k=>k.startsWith('akm_')).forEach(k=>{const n=k.slice(4);if(GONEK.has(n)){localStorage.removeItem(k);return}
+  let v;try{v=JSON.parse(localStorage.getItem(k))}catch(e){return}
+  if(goneHit(v)||(n==='sbs'&&v&&goneHit(String(v.who||'')))){localStorage.removeItem(k);return}
+  const c=scrub(v);if(JSON.stringify(c)!==JSON.stringify(v))localStorage.setItem(k,JSON.stringify(c))})}catch(e){}
 /* společná rodinná počítadla: každý má svůj řádek, sčítá se za celou rodinu */
 const ST={me:LS.get('statMe',{}),rows:LS.get('stat',[]),fns:[],
   add(k){const m=this.me;m[k]=(m[k]||0)+1;m[k+'T']=Date.now();LS.set('statMe',m);this.sync();this.fire()},
@@ -212,7 +220,6 @@ const NARROW={puda:[10,10,340,58],pracovna:[10,78,165,124],kuchyne:[185,78,165,1
 const roomOpts=cur=>Object.entries(HOUSES).map(([h,hn])=>`<optgroup label="${hn}">${Object.entries(RM_).filter(([,v])=>v[0]===h).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v[2]}</option>`).join('')}</optgroup>`).join('');
 const FAM0=[
   {id:'terezie',name:'Terezie',room:'h_pc',note:'Oficiálně v práci. Reálně u WoWka nebo u knížky, kterou tento týden začala jako pátou. Před Vánoci myje okna. Konečně! Stromeček má nazdobený od začátku prosince. Nebo od loňska. Nikdo neví.'},
-  {id:'pavel',name:'Pavel',room:'h_pc',note:'U WoWka nebo zapadlý u televize. Nesnáší zimu i sníh. Večer nadává, že musí vstávat. V neděli večer má pravidelnou depresi z pondělí.'},
   {id:'babicka',name:'Babička',room:'h_obyvak',note:'Sedí u telky a nahlas a sprostě nadává na politiku. Všechno je špatně. Tvrdí, že příští Vánoce už tu nebude. Tvrdí to deset let. Stromeček má od půlky prosince a nadává, že ho má, nechtěla ho. Prášky si zase nevzala.'},
   {id:'baltazar',name:'Baltazar',room:'h_kuch',pet:true,note:'Čeká na vánoční prémie, aby vyhodnotil, s čím se letos pojede na veterinu. Granule za 2 000 Kč měsíčně a nevzdá se jich. Hlad má pořád, zblije se ze všeho.'},
   {id:'zofka',name:'Žofka',room:'h_koupelna',pet:true,note:'Želva. Zrovna sedí ve sprchovém koutě. Vždycky zaleze přesně tam, kam nemá. Pomalu, ale neomylně.'},
@@ -244,8 +251,6 @@ const EV0=()=>[
   ['12-18','14:00','Terezie myje okna. Konečně!','h_okna'],
   ['12-19','10:00','Kateřina peče cukroví, ostatní ho kradou','t_kuch'],
   ['12-19','15:00','Nákup. Kateřina parkuje přes dvě místa, prosíme o shovívavost','t_kauf'],
-  ['12-16','08:00','Pavel má první den volna. WoWko, gauč, nadávání na zimu','h_pc'],
-  ['12-20','21:00','Pavlova nedělní deprese se ruší. Má volno','h_pc'],
   ['12-21','07:00','Ginny zahajuje přípravy na slepičí vývar','t_dvur'],
   ['12-22','18:00','Vyluxovat trávník a srovnat sníh (zadala: Ester)','t_dvur'],
   ['12-23','09:00','Generální úklid. Ester kontroluje prach na lustrech','t_jid'],
@@ -259,11 +264,10 @@ const EV0=()=>[
   ['12-25','12:00','Sváteční oběd. Babička oznámí, že příští rok už tu nebude (10. rok v řadě)','h_obyvak'],
   ['12-25','09:00','Pod stromečkem přibydou dárky, na které se zapomnělo. Už loni','t_obyvak'],
   ['12-26','11:00','Vyplacení výher ze sázek o ubrus','t_jid'],
-  ['12-31','20:15','Mrazík. Nařízeno','t_obyvak'],
-  [`${Y+1}-01-03`,'20:00','Pavel zjišťuje, že volno nevyužil','h_pc']
+  ['12-31','20:15','Mrazík. Nařízeno','t_obyvak']
 ].map(([md,time,t,room])=>({id:uid(),date:md.length>5?md:`${Y}-${md}`,time,t,room}));
 let evs=LS.get('ev5',null)||EV0();
-{const MIG={'Babička zdobí stromeček. Nadává, že ho má, nechtěla ho':'Terezie zdobí babičce stromeček. Babička jí při tom nadává, že ho nechtěla','Pavel: wowko, gauč, nadávání na sníh (až do 4. 1.)':'Pavel má první den volna. WoWko, gauč, nadávání na zimu'};evs.forEach(e=>{if(MIG[e.t])e.t=MIG[e.t]});}
+{const MIG={'Babička zdobí stromeček. Nadává, že ho má, nechtěla ho':'Terezie zdobí babičce stromeček. Babička jí při tom nadává, že ho nechtěla'};evs.forEach(e=>{if(MIG[e.t])e.t=MIG[e.t]});}
 const saveEv=()=>LS.set('ev5',evs);
 SB.reg.ev5={mode:'list',get:()=>evs,set:v=>{evs=v;renderSched();drawMap()}};
 const evDate=e=>new Date(e.date+'T'+(e.time||'00:00'));
@@ -407,12 +411,12 @@ $('#famEd').addEventListener('click',e=>{const b=e.target.closest('[data-delfam]
 $('#famAdd').addEventListener('click',()=>{const n=$('#famNew').value.trim();if(!n){toast('Napiš jméno nového obyvatele.');return}fam.push({id:uid(),name:n,room:mapHouse+'_obyvak',note:''});$('#famNew').value='';renderFamEd();famChanged();toast(`${n} se nastěhoval/a do pevnosti ${HOUSES[mapHouse]}. Upřímnou soustrast.`)});
 
 /* ---------- SÁZKOVÁ KANCELÁŘ UBRUS ---------- */
-const ODDS={zofka:15,ester:1.2,kristianek:1.4,babicka:1.9,michal:2.1,baltazar:2.4,ginny:2.6,pavel:3.1,katerina:3.4,terezie:3.8,michalml:6.5,maybe:9,malvina:50,mia:12};
+const ODDS={zofka:15,ester:1.2,kristianek:1.4,babicka:1.9,michal:2.1,baltazar:2.4,ginny:2.6,katerina:3.4,terezie:3.8,michalml:6.5,maybe:9,malvina:50,mia:12};
 let bet=LS.get('bet',null),bets=LS.get('bets',[]);
 SB.reg.bets={mode:'list',get:()=>bets,set:v=>{bets=v;const m=SB.me&&bets.find(x=>x.id===SB.me);if(m){bet=m.b;LS.set('bet',bet)}renderBet()}};
 const odds=id=>(ODDS[id]||4).toLocaleString('cs-CZ',{minimumFractionDigits:1});
 function renderBet(){
-  const BETORD=['ester','michal','michalml','katerina','terezie','babicka','pavel','ginny'];const cand=BETORD.map(id=>fam.find(f=>f.id===id)).filter(Boolean);if(bet&&!cand.some(f=>f.id===bet)){bet=null;LS.set('bet',null)}
+  const BETORD=['ester','michal','michalml','katerina','terezie','babicka','ginny'];const cand=BETORD.map(id=>fam.find(f=>f.id===id)).filter(Boolean);if(bet&&!cand.some(f=>f.id===bet)){bet=null;LS.set('bet',null)}
   $('#bet').innerHTML=cand.map(f=>`<button class="chip" type="button" aria-pressed="${bet===f.id}" data-b="${esc(f.id)}">${esc(f.name)} <span style="opacity:.6">${odds(f.id)}</span></button>`).join('');
   const f=fam.find(x=>x.id===bet);
   $('#betRes').textContent=f?`Tvůj tip: ${f.name}, kurz ${odds(f.id)}. ${f.id==='ester'?'Sázka na jistotu, loni to byla ona.':(ODDS[f.id]||4)>5?'Odvážné. Až prohraješ, nebreč na ubrus.':'Rozumná volba. Ubrus nemá šanci.'}`:'Vyber favorita. Malvína se sázek neúčastní, na večeři stejně nedorazí.';
@@ -505,8 +509,6 @@ $('#scrolls').addEventListener('click',e=>{const s=e.target.closest('.scroll');i
 const W0=[
   {m:'terezie',t:'Herní večer ve WoWku bez vyrušování',n:'A nikdo se neptá, kdy má volno',c:false},
   {m:'terezie',t:'Knížka, kterou opravdu dočte',n:'Ideálně krátká. ADHD',c:false},
-  {m:'pavel',t:'Teplá zimní bunda',n:'Ať má o jeden důvod k nadávání míň',c:false},
-  {m:'pavel',t:'Aby nebylo pondělí',n:'Nesplnitelné, ale zkusit se to dá',c:false},
   {m:'katerina',t:'Kurz parkování',n:'Stačí zvládnout jedno místo',c:true},
   {m:'katerina',t:'Nová forma na bábovku',n:'Péct aspoň umí',c:false},
   {m:'kristianek',t:'Náhradní Mia',n:'Úplně stejná. Pozná to. Zkusíme to stejně',c:false},
@@ -585,8 +587,8 @@ $('#fForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#fTitle'
   films.push({id:uid(),t,y:y>1890&&y<2100?y:'',m:[$('#fMood').value],d:'',w:true,custom:true});saveFilms();$('#fTitle').value='';$('#fYear').value='';mood='Vše';renderFilms();toast('Pohádka přidána a rovnou zapsána do programu.')});
 
 /* ---------- MOUDRÝ KLOBOUK ---------- */
-const TASKS=['vytáhne Žofku ze sprchového koutu','vysaje chodník před domem. Ester to zkontroluje','vyleští střechu. Na přání Ester','umyje pedály v autě. Proč? Protože Ester','najde Miu. Do té doby se nikam nejede','vytře gumové čáry v obýváku','připomene babičce prášky. Máme tě rádi, bylo to hezké','celý večer hlídá ubrus, Ester to sama nezvládne','vzbudí Michala u televize. On ale nespal','zaparkuje auto místo Kateřiny','vyvenčí Ginny. Slepice prosím mimo dosah','zjistí, jestli Malvína ještě bydlí u nás','najde Maybe. Začni pod autem','donese Terezii čaj. Poskok je poskok','zahraje si s Michalem ml. na Xboxu, ať ví, že existujeme','utěší Pavla, že zítra není pondělí. (Je.)','schová nůžky před Kristiánkem','uklidí po Baltazarovi. Zase se zblil','pronese přípitek bez politiky. Babička bude protestovat','pomůže Ester najít to, co zrovna nemá'];
-const COOKIES=['Kateřinino linecké. Jediná věc, kterou nezaparkuje přes dvě místa.','Vanilkový rohlíček. Jeden. No dobře, tři.','Včelí úl. Pokud ho Baltazar nenašel dřív.','Vosí hnízdo. Babičce nedávat, prášky a rum se nemají rády.','Perníček s polevou. Ten, co ostříhal Kristiánek.','Kokosku. Je to stejně jediné, co zbylo.','Pracny. Čepice tvrdí, že se nikdy nezlomí. Na rozdíl od Ester.','Rumovou kuličku. Pavlovi dvě, zítra je pondělí.','Cokoliv, na co nedosáhne Ginny. Takže nic.','Ořechový rohlíček. Ten zapomenutý vzadu v krabici.'];
+const TASKS=['vytáhne Žofku ze sprchového koutu','vysaje chodník před domem. Ester to zkontroluje','vyleští střechu. Na přání Ester','umyje pedály v autě. Proč? Protože Ester','najde Miu. Do té doby se nikam nejede','vytře gumové čáry v obýváku','připomene babičce prášky. Máme tě rádi, bylo to hezké','celý večer hlídá ubrus, Ester to sama nezvládne','vzbudí Michala u televize. On ale nespal','zaparkuje auto místo Kateřiny','vyvenčí Ginny. Slepice prosím mimo dosah','zjistí, jestli Malvína ještě bydlí u nás','najde Maybe. Začni pod autem','donese Terezii čaj. Poskok je poskok','zahraje si s Michalem ml. na Xboxu, ať ví, že existujeme','schová nůžky před Kristiánkem','uklidí po Baltazarovi. Zase se zblil','pronese přípitek bez politiky. Babička bude protestovat','pomůže Ester najít to, co zrovna nemá'];
+const COOKIES=['Kateřinino linecké. Jediná věc, kterou nezaparkuje přes dvě místa.','Vanilkový rohlíček. Jeden. No dobře, tři.','Včelí úl. Pokud ho Baltazar nenašel dřív.','Vosí hnízdo. Babičce nedávat, prášky a rum se nemají rády.','Perníček s polevou. Ten, co ostříhal Kristiánek.','Kokosku. Je to stejně jediné, co zbylo.','Pracny. Čepice tvrdí, že se nikdy nezlomí. Na rozdíl od Ester.','Cokoliv, na co nedosáhne Ginny. Takže nic.','Ořechový rohlíček. Ten zapomenutý vzadu v krabici.'];
 let lastPick='',hatBusy=false;const hatLog=[];
 async function askHat(q){
   if(hatBusy)return;hatBusy=true;if(q==='any')q=pick(['film','task','cookie']);
@@ -615,7 +617,7 @@ const REC=[
    ing:[['500 g','polohrubé mouky','půl kila mouky, z toho čtvrtka skončí na zemi'],['40 g','čerstvého droždí','kostka droždí, kterou Ester zapomněla koupit, takže se pro ni jede'],['250 ml','vlažného mléka','mléko. Vylij ho do mísy, Michale, a odměrku tam nenech'],['80 g','cukru krupice','cukr, pokud ho Michal ml. nesnědl lžičkou'],['100 g','změklého másla','máslo, změklé, protože ho někdo nechal na topení'],['2 + 1','žloutky do těsta, vejce na potření','dvě vejce do těsta. Rozklepnutá, Michale! Ne celá i se skořápkou'],['1 špetka','soli','špetka soli a špetka babiččina pesimismu'],['1','citron (nastrouhaná kůra)','kůra z citronu, co se našel vzadu v lednici'],['80 g','rozinek','rozinky. Půlka rodiny je vybere, druhá půlka si stěžuje'],['30 g','plátků mandlí','mandle, které zbyly po cukroví']],
    st:[['Droždí rozdrob do trochy vlažného mléka s lžičkou cukru a nech 10 minut vzejít kvásek.','Rozdrob droždí do mléka s cukrem a počkej 10 minut. Ester se mezitím třikrát zeptá, jestli už vzešlo.'],['V míse smíchej mouku, zbytek cukru, sůl a citronovou kůru. Přidej kvásek, zbytek mléka, žloutky a máslo.','Smíchej mouku, cukr, sůl a kůru, přidej kvásek, mléko, žloutky a máslo. Kristiánek pomáhá, takže polovina mouky je na podlaze.'],['Vypracuj hladké vláčné těsto (asi 10 minut), nakonec zapracuj rozinky. Přikryj a nech kynout asi 1 hodinu v teple.','Hněť deset minut, přidej rozinky a nech hodinu kynout. Kdo otevře okno a udělá průvan, je to jeho vina. Navždy.'],['Těsto rozděl na 9 dílů a upleť tři copy: spodní ze 4 pramenů, prostřední ze 3, horní ze 2. Navrstvi je na sebe.','Upleť tři copy ze čtyř, tří a dvou pramenů. Babička se dívá a říká, že za jejích časů se pletlo jinak.'],['Nech 30 minut dokynout, potři rozšlehaným vejcem, posyp mandlemi a zpevni špejlemi.','Nech dokynout, potři vejcem, posyp mandlemi a zpevni špejlemi. Bez nich se rozjede jako rodina po Štědrém dni.'],['Peč v předehřáté troubě na 170 °C asi 45 až 50 minut dozlatova. Propečení ověř špejlí.','Peč na 170 °C asi 45 minut. Když praskne, může za to trouba. Když ji někdo rozkrojí dřív, Kristiánek dostane záchvat.']]},
   {id:'salat',n:'Bramborový salát',mn:'Salát, o kterém se každý rok hádáme',y:'Pro 6 až 8 strávníků, nejlepší připravit den předem',my:'Pro 6 až 8 lidí, nebo pro Michala ml. a jednu misku',
-   ing:[['1 kg','brambor varného typu A','kilo brambor, které někdo oloupe a nikdo mu nepoděkuje'],['4','vejce natvrdo','čtyři vejce natvrdo (jedno praskne, sní ho první, kdo jde kolem)'],['2','mrkve','dvě mrkve'],['1','petržel','petržel, kterou babička sháněla ve třech obchodech'],['¼','bulvy celeru','kus celeru, který by nikdo nejedl samotný'],['1','cibule','cibule. Kdo krájí, brečí a má na to konečně záminku'],['5','sterilovaných okurek a trochu nálevu','pět okurek a nálev. Půlku nálevu vypije Pavel'],['250 g','majonézy','majonéza. Domácí, nebo kupovaná? Tady začíná hádka'],['1 lžíce','plnotučné hořčice','lžíce hořčice'],['podle chuti','sůl a mletý pepř','sůl a pepř podle toho, kdo zrovna ochutnává']],
+   ing:[['1 kg','brambor varného typu A','kilo brambor, které někdo oloupe a nikdo mu nepoděkuje'],['4','vejce natvrdo','čtyři vejce natvrdo (jedno praskne, sní ho první, kdo jde kolem)'],['2','mrkve','dvě mrkve'],['1','petržel','petržel, kterou babička sháněla ve třech obchodech'],['¼','bulvy celeru','kus celeru, který by nikdo nejedl samotný'],['1','cibule','cibule. Kdo krájí, brečí a má na to konečně záminku'],['5','sterilovaných okurek a trochu nálevu','pět okurek a nálev. Půlku nálevu někdo vypije rovnou ze sklenice'],['250 g','majonézy','majonéza. Domácí, nebo kupovaná? Tady začíná hádka'],['1 lžíce','plnotučné hořčice','lžíce hořčice'],['podle chuti','sůl a mletý pepř','sůl a pepř podle toho, kdo zrovna ochutnává']],
    st:[['Brambory uvař ve slupce doměkka (asi 25 minut), nech vychladnout, oloupej a nakrájej na kostičky.','Uvař brambory ve slupce, oloupej a nakrájej. Bolí tě ruce. Nikdo si toho nevšimne.'],['Mrkev, petržel a celer oloupej, nakrájej na drobné kostičky a uvař v osolené vodě doměkka (asi 10 minut).','Mrkev, petržel a celer nakrájej na kostičky a povař. Babička zkontroluje velikost kostiček. Jsou moc velké.'],['Cibuli, okurky a vejce nakrájej najemno.','Nakrájej cibuli, okurky a vejce. Každý, kdo projde kuchyní, sní kus okurky. Ester mezitím ochutnává rum, jestli se nezkazil. Že děláme bramborový salát, nevadí.'],['Vše smíchej s majonézou a hořčicí, osol, opepři a dochuť nálevem z okurek.','Smíchej s majonézou a hořčicí. Každý ochutná a každý by přidal něco jiného. Ester ochutnává rum znovu. Pro jistotu.'],['Nech přes noc odležet v chladu. Před podáváním promíchej a případně dochuť.','Nech přes noc v chladu. Ráno chybí čtvrtina a nikdo nic neví.']]},
   {id:'vajecnak',n:'Vaječňák',mn:'Vaječňák pro přežití svátků',y:'Asi 1 litr, vydrží v lednici zhruba 2 týdny',my:'Asi litr. Vydrží dva týdny, u nás do Štědrého večera',
    ing:[['4','čerstvé žloutky','čtyři žloutky (bílky k těm od vánočky)'],['397 g','slazeného kondenzovaného mléka (1 plechovka)','plechovka kondenzovaného mléka, kterou nikdo neumí otevřít'],['250 ml','plnotučného mléka','mléko'],['2 balíčky','vanilkového cukru','dva vanilkové cukry'],['200 ml','tuzemáku nebo rumu','rum. Víc, než je v receptu. Rodinná tradice']],
@@ -632,7 +634,6 @@ const REC=[
   ,{id:'pernik',n:'Perníčky ihned měkké',mn:'Tereziiny perníčky ihned měkké',y:'Asi 50 kusů, těsto odpočívá přes noc',my:'Asi 50 kusů a tři lahve svařáku',warn:'Ministerstvo intoxikace tento recept nedoporučuje. Při jeho přípravě byly vypity tři lahve svařeného vína a druhý den následovala kocovina. Pečete na vlastní riziko.',
    ing:[['500 g','hladké mouky','půl kila mouky (a první lahev svařáku na zahřátí)'],['250 g','moučkového cukru','moučkový cukr. Polovina skončí na kuchyňské lince'],['3','vejce + 1 na potření','tři vejce do těsta a jedno na potření. Pokud si na něj ráno vzpomeneš'],['3 lžíce','tekutého medu','tři lžíce medu, lepí se úplně na všechno'],['80 g','rozpuštěného másla','rozpuštěné máslo'],['1 lžička','jedlé sody','lžička jedlé sody. Ne prášku do pečiva, i když se to tak tváří'],['2 lžíce','perníkového koření','perníkové koření. Voní skoro jako svařák'],['1 lžíce','kakaa','lžíce kakaa']],
    st:[['Mouku prosej se sodou, kořením a kakaem, přidej moučkový cukr.','Prosej mouku se sodou, kořením a kakaem. Nalij si svařák. Na zdraví.'],['Přidej vejce, med a vlažné rozpuštěné máslo a rychle vypracuj hladké těsto.','Přidej vejce, med a máslo a uhněť těsto. Nalij si druhý svařák, protože hnětení je dřina.'],['Těsto zabal do fólie a nech přes noc odpočinout v lednici.','Těsto zabal do fólie a dej přes noc do lednice. Ty si dej třetí lahev. Těsto odpočívá, ty taky.'],['Druhý den těsto vyválej na 4 až 5 mm a vykrajuj tvary.','Ráno vyválej těsto. Tiše. Hlava třeští a váleček je najednou strašně hlasitý.'],['Peč na plechu s pečicím papírem při 180 °C asi 6 až 8 minut.','Peč 6 až 8 minut. Ne déle, jinak z nich bude linecké podle Kateřiny.'],['Ještě horké perníčky potři rozšlehaným vejcem. Jsou měkké hned po upečení.','Potři je vejcem. Jsou měkké hned. Ty klidně vytvrdni a relaxuj do pozdního odpoledne.']]}
-  ,{id:'palacinky',n:'Pavlovy palačinky',mn:'Pavlovy palačinky',special:'Recept nepotřebujete. Nikdo to neumí líp.',sub:'Pavel'}
   ,{id:'babicka',n:'Babiččin recept',mn:'Babiččin recept',special:'Babička si recept už nepamatuje. Pamatuje si ale, jak byla v roce 1964 na tahu.',sub:'Zeptej se jí radši na to.'}
 ];
 let rec=LS.get('rec','vanocka'),magic=LS.get('magic',true);
@@ -650,7 +651,7 @@ $('#mMagic').addEventListener('click',e=>{magic=true;LS.set('magic',true);render
 $('#mMuggle').addEventListener('click',()=>{magic=false;LS.set('magic',false);renderRecipe();toast('Přesný recept: gramy, minuty a stupně. Babička je spokojená.')});
 
 /* ---------- KOMNATA NEJVYŠŠÍ POTŘEBY: BINGO ---------- */
-const BINGO=['Babička sprostě nadává na politiku','Michal st. chrápe a tvrdí, že nespí','Ubrus je zasraný','Ester: „Já to nestíhám!“','Kristiánek ztratil Miu','Gumové čáry na podlaze','Ginny něco sežrala','Baltazar se zblil','Malvína se ukázala','Maybe zmizela','Pavel nadává na sníh','„Zítra musím vstávat.“','Terezie zmizela k WoWku','Michal ml. nezvedl oči od mobilu','Někdo připomene babičce prášky','Babička se vzteká kvůli práškům','Kateřina zaparkovala přes 2 místa','Kateřina odříká Pelíšky dopředu','„Příští rok už tu nebudu.“','Kristiánek něco ostříhal','Michal st. opravuje, co nebylo rozbité','Ester zjistí, že něco nemá','Baltazar žebrá u stolu','Žofka zalezla, kam nemá'];
+const BINGO=['Babička sprostě nadává na politiku','Michal st. chrápe a tvrdí, že nespí','Ubrus je zasraný','Ester: „Já to nestíhám!“','Kristiánek ztratil Miu','Gumové čáry na podlaze','Ginny něco sežrala','Baltazar se zblil','Malvína se ukázala','Maybe zmizela','Kristiánek vyjednává o jogurtu','Michal st. zhasíná světla po ostatních','Terezie zmizela k WoWku','Michal ml. nezvedl oči od mobilu','Někdo připomene babičce prášky','Babička se vzteká kvůli práškům','Kateřina zaparkovala přes 2 místa','Kateřina odříká Pelíšky dopředu','„Příští rok už tu nebudu.“','Kristiánek něco ostříhal','Michal st. opravuje, co nebylo rozbité','Ester zjistí, že něco nemá','Baltazar žebrá u stolu','Žofka zalezla, kam nemá'];
 let bingo=LS.get('bingo3',[]),bingoS=LS.get('bingoS',[]);let bingoN=0;
 const bOn=()=>SB.me?bingoS.map(x=>x.i):bingo;
 SB.reg.bingoS={mode:'list',get:()=>bingoS,set:v=>{bingoS=v;renderBingo(true)}};SB.onLogin.push(()=>renderBingo(true));
@@ -676,7 +677,7 @@ $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target
 addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal').forEach(m=>{if(!m.hidden)closeModal('#'+m.id)})});
 
 /* ---------- KABINET: CO JE TŘEBA STIHNOUT ---------- */
-const TODO=[['Zvládnout ještě jeden level hry','Terezie, Pavel, Michal ml.'],['Válčit s cukrovím','Ester a Kateřina'],['Ztratit Miu','Kristiánek'],['Chytit záchvat, protože je vánočka rozkrojená','Kristiánek'],['Zabrat dvě parkovací místa','Kateřina'],['Vyžehlit ubrus','Ester'],['Zkontrolovat, kdo nenosí papuče','Michal st.'],['Zkontrolovat a upozornit, kolik je zapnutých spotřebičů a světel','Michal st.'],['Rozpracovat další projekt a pak se na to vysrat','Terezie'],['Koupit babičce stromeček, který nechce','Kdokoliv kromě babičky'],['Nazdobit babičce stromeček, který nechce','Terezie'],['Pustit ČT24','Babička'],['Vzít si prášky','Babička'],['Upéct alespoň 30 druhů cukroví','Ester'],['Odstřihnout cedulku ze stromečku před Vánoci','Kdo si všimne'],['Rozhodnout se mezi řízkem a smažákem','Michal ml. a babička'],['Utéct co nejdál','Malvína'],['Schovat se na úplně nejdebilnější místo','Maybe a Žofka'],['Zařídit slepici do vývaru','Ginny'],['Ztratit se','Mia'],['Najít si důvod k návštěvě veteriny s příplatkem za pohotovost','Baltazar']];
+const TODO=[['Zvládnout ještě jeden level hry','Terezie a Michal ml.'],['Válčit s cukrovím','Ester a Kateřina'],['Ztratit Miu','Kristiánek'],['Chytit záchvat, protože je vánočka rozkrojená','Kristiánek'],['Zabrat dvě parkovací místa','Kateřina'],['Vyžehlit ubrus','Ester'],['Zkontrolovat, kdo nenosí papuče','Michal st.'],['Zkontrolovat a upozornit, kolik je zapnutých spotřebičů a světel','Michal st.'],['Rozpracovat další projekt a pak se na to vysrat','Terezie'],['Koupit babičce stromeček, který nechce','Kdokoliv kromě babičky'],['Nazdobit babičce stromeček, který nechce','Terezie'],['Pustit ČT24','Babička'],['Vzít si prášky','Babička'],['Upéct alespoň 30 druhů cukroví','Ester'],['Odstřihnout cedulku ze stromečku před Vánoci','Kdo si všimne'],['Rozhodnout se mezi řízkem a smažákem','Michal ml. a babička'],['Utéct co nejdál','Malvína'],['Schovat se na úplně nejdebilnější místo','Maybe a Žofka'],['Zařídit slepici do vývaru','Ginny'],['Ztratit se','Mia'],['Najít si důvod k návštěvě veteriny s příplatkem za pohotovost','Baltazar']];
 let rants=LS.get('todos',0),todoLast=-1;ST.seed('todo',rants);
 const newsN=()=>{const n=ST.tot('todo'),b=ST.board('todo',1);$('#newsN').textContent=n?`Vylosováno ${n} ${pl(n,'úkol','úkoly','úkolů')}. Splněno: nula.${b?` Nejvíc losuje ${b}.`:''}`:''};ST.on(newsN);
 $('#news').addEventListener('click',e=>{let k;do{k=Math.floor(Math.random()*TODO.length)}while(k===todoLast);todoLast=k;const tv=$('#tv');
@@ -813,8 +814,8 @@ $('#parkAgain').addEventListener('click',()=>{const c=$('#car');if(c)c.style.tra
 parkSvg();renderPark();
 
 /* ---------- KABINET: ZRCADLO PŘÁNÍ ---------- */
-const MIR={terezie:'Vidím, že chceš prachy. Tak něco dokonči.',pavel:'Vidím, že chceš rok placeného volna. Zapomeň.',katerina:'Vidím, že chceš utéct hodně daleko. Ne!',michalml:'Vidím, že chceš nový PlayStation. Už tak děláš hovno!',ester:'Vidím, že chceš, aby všechno fungovalo. Nemožné.',michal:'Vidím, že chceš spát. Smůla.',babicka:'Vidím, že chceš od nás pokoj. Tak ber prášky včas.',kristianek:'Vidím, že chceš Miu. Najdi si ji.',ginny:'Vidím, že chceš ještě jednu slepici. Došly.',maybe:'Vidím, že chceš dobrodružství. Auto už ne!',malvina:'Vidím, že… nevidím tě. Kde jsi?',baltazar:'Vidím, že chceš sežrat kočičí hovno. Ať tě to ani nenapadá!'};
-const MIRN={terezie:'Terezie',pavel:'Pavel',katerina:'Kateřina',michalml:'Michal ml.',ester:'Ester',michal:'Michal st.',babicka:'Babička',kristianek:'Kristiánek',ginny:'Ginny',maybe:'Maybe',malvina:'Malvína',baltazar:'Baltazar'};
+const MIR={terezie:'Vidím, že chceš prachy. Tak něco dokonči.',katerina:'Vidím, že chceš utéct hodně daleko. Ne!',michalml:'Vidím, že chceš nový PlayStation. Už tak děláš hovno!',ester:'Vidím, že chceš, aby všechno fungovalo. Nemožné.',michal:'Vidím, že chceš spát. Smůla.',babicka:'Vidím, že chceš od nás pokoj. Tak ber prášky včas.',kristianek:'Vidím, že chceš Miu. Najdi si ji.',ginny:'Vidím, že chceš ještě jednu slepici. Došly.',maybe:'Vidím, že chceš dobrodružství. Auto už ne!',malvina:'Vidím, že… nevidím tě. Kde jsi?',baltazar:'Vidím, že chceš sežrat kočičí hovno. Ať tě to ani nenapadá!'};
+const MIRN={terezie:'Terezie',katerina:'Kateřina',michalml:'Michal ml.',ester:'Ester',michal:'Michal st.',babicka:'Babička',kristianek:'Kristiánek',ginny:'Ginny',maybe:'Maybe',malvina:'Malvína',baltazar:'Baltazar'};
 let mirLast='';
 /* ---------- KOMETA PŘÁNÍ ---------- */
 $('#kmWho').innerHTML=Object.entries(MIRN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
@@ -829,7 +830,7 @@ $('#kmWho').innerHTML=Object.entries(MIRN).map(([k,v])=>`<option value="${k}">${
   const ms=MIR[who],ix=ms.search(/[.!?]\s/);txt.innerHTML=`<b>${esc(MIRN[who])}:</b> `+(ix<0?esc(ms):`${esc(ms.slice(0,ix+1))}<br>${esc(ms.slice(ix+2))}`);txt.classList.add('on');burstEl(sky,30);kmBusy=false});
 }
 /* ---------- NA ČÍ ÚČET ---------- */
-{const WHO=[['all','Všichni'],['ester','Ester'],['michal','Michal st.'],['michalml','Michal ml.'],['katerina','Kateřina'],['terezie','Terezie'],['pavel','Pavel']];let cur='all';
+{const WHO=[['all','Všichni'],['ester','Ester'],['michal','Michal st.'],['michalml','Michal ml.'],['katerina','Kateřina'],['terezie','Terezie']];let cur='all';
  const pk=$('#whoPick');
  function apply(){pk.innerHTML=WHO.map(([k,v])=>`<button class="chip" type="button" aria-pressed="${k===cur}" data-w="${k}">${v}</button>`).join('');
    $$('#kab>.card[data-who]').forEach(c=>c.classList.toggle('whohide',cur!=='all'&&c.dataset.who!=='all'&&c.dataset.who!==cur));
@@ -906,7 +907,7 @@ $('#doorSign').addEventListener('click',e=>{const sg=e.currentTarget;clickSnd();
    setTimeout(()=>{f.classList.remove('spin');f.classList.remove('in')},5200);setTimeout(()=>f.remove(),6400)},{passive:true});}
 
 /* ===== VÝZVA DNE ===== */
-const VYZVY=['Vyfoť nejhorší fotku dne. Čím horší, tím lepší.','Vyfoť sváteční ubrus. Je ještě čistý? Bez důkazu se to nestalo.','Zachyť Michala u televize, jak „nespí“.','Vyfoť nejošklivější kus cukroví v domě.','Vyfoť Baltazara při činu. Jakémkoli.','Vyfoť, kde právě leží Žofka.','Vyfoť prázdnou krabičku od babiččiných prášků. Jako důkaz, že je vzala.','Vyfoť, jak dnes zaparkovala Kateřina.','Vyfoť nejhorší vánoční svetr v domě. Svůj se nepočítá. Nebo jo.','Vyfoť Pavla, jak se usmívá. Pokud to vůbec jde.','Najdi Miu dřív než Kristiánek a vyfoť ji jako důkaz.','Vyfoť Malvínu. Fotka platí jen s kočkou, ne s rozmazanou šmouhou.','Vyfoť Ester, jak sedí a odpočívá. Ha ha.','Vyfoť kuchyň po pečení. Než to někdo uklidí.','Vyfoť Michala ml. bez mobilu v ruce.'];
+const VYZVY=['Vyfoť nejhorší fotku dne. Čím horší, tím lepší.','Vyfoť sváteční ubrus. Je ještě čistý? Bez důkazu se to nestalo.','Zachyť Michala u televize, jak „nespí“.','Vyfoť nejošklivější kus cukroví v domě.','Vyfoť Baltazara při činu. Jakémkoli.','Vyfoť, kde právě leží Žofka.','Vyfoť prázdnou krabičku od babiččiných prášků. Jako důkaz, že je vzala.','Vyfoť, jak dnes zaparkovala Kateřina.','Vyfoť nejhorší vánoční svetr v domě. Svůj se nepočítá. Nebo jo.','Najdi Miu dřív než Kristiánek a vyfoť ji jako důkaz.','Vyfoť Malvínu. Fotka platí jen s kočkou, ne s rozmazanou šmouhou.','Vyfoť Ester, jak sedí a odpočívá. Ha ha.','Vyfoť kuchyň po pečení. Než to někdo uklidí.','Vyfoť Michala ml. bez mobilu v ruce.'];
 const vyDay=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
 const vyKey=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 let vyz=LS.get('vyzva',{}),fotos=LS.get('foto',[]),vyd=LS.get('vyd',[]);
@@ -965,7 +966,7 @@ const G0=[
  {id:'s3',who:'',name:'Ještě jeden level',epi:'Pak už fakt jdu spát.',y:2023},
  {id:'s4',who:'',name:'Nový začátek od pondělí',epi:'Odpočívá v pokoji. Pondělí taky.',y:2021}
 ];
-const GWHO=['terezie','pavel','babicka','ester','michal','michalml','katerina','kristianek'];
+const GWHO=['terezie','babicka','ester','michal','michalml','katerina','kristianek'];
 const GREV=['Vzkřísit nejde. Projekt se otočil v hrobě a spí dál.','Zapsáno do studnice nápadů. Termín: příští rok. Nebo ten další.','Projekt se na chvíli posadil, zívl a lehl si zpátky.','Vzkříšení schváleno. Začne se hned, jak Terezie dočte knihu č. 6.'];
 let graves=LS.get('graves',null)||G0.map(g=>({...g}));
 const gName=id=>id?famName(id):'Archiv rodiny';
@@ -1083,34 +1084,10 @@ renderGraves();
   render();
 })();
 
-/* ---------- ZPŘÍJEMNI PAVLOVI VSTÁVÁNÍ ---------- */
-(function(){const st=$('#pavSt');if(!st)return;const on=$('#pavOn'),out=$('#pavOut');const P=LS.get('pavel',{n:0,up:0});ST.seed('pav',P.n);ST.seed('pavUp',P.up);let mad=0,zT=null;
-  const ACT=[
-   ['🪚','Zapnout Tondovu cirkulárku','VRRRÍÍÍÍ!','Tonda za plotem zrovna dostal chuť řezat dřevo. Hned teď.'],
-   ['👅','Nechat Baltazara olizovat si tlapky','MLASK MLASK','Baltazar si u postele s plným nasazením myje tlapky. Mlaskání je slyšet až do kuchyně.'],
-   ['🐓','Probudit kohouta u sousedů','KIKIRIKÍÍÍ!','Kohout neví, kolik je hodin. Nikdy to nevěděl a nehodlá to měnit.'],
-   ['🐾','Polechtat Baltazara, aby se škrábal','ŠKRÁB ŠKRÁB','Baltazar se drbe, až se postel třese. Známka na obojku cinká do rytmu.'],
-   ['🔨','Dát Tondovi inspiraci na dvůr','BUM! BUM! BUM!','Tonda se rozhodl, že dnes postaví nový plot. Kladivem. Od rána.'],
-   ['🚨','Zapnout zkoušku sirén','ÚÚÚÚÚÚÚ…','Zkouška sirén. Prý jen zkouška. Pavel to bere osobně.'],
-   ['📞','Zavolat Pavlovi kvůli úplné blbosti','CRRR CRRR','„Ahoj, spíš? … Jen jsem se chtěla zeptat, jestli máme doma prášek do pečiva.“']];
-  const RE=['„Mmmmhh…“','„Kdo to dělá?!“','„Mám dovolenou…“','„Vypněte to někdo!“','„Já vás všechny…“','(Přetáhl si polštář přes hlavu.)','„Ještě chvilku… prosím.“','„To snad není možný.“'];
-  $('#pavBtns').innerHTML=ACT.map((a,i)=>`<button class="btn ghost" type="button" data-pa="${i}"><i>${a[0]}</i>${a[1]}</button>`).join('');
-  function render(){$('#pavBar').style.width=mad+'%';const b=ST.board('pav',1);$('#pavN').textContent=`Naštvanost: ${Math.round(mad)} % · Pokusů: ${ST.tot('pav')} · Pavel vstal: ${ST.tot('pavUp')}×${b?` · Pavla nejvíc budí ${b}`:''}`}
-  ST.on(render);
-  $('#pavBtns').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=ACT[+b.dataset.pa];P.n++;ST.add('pav');
-    on.textContent=a[2];on.classList.remove('pop');void on.offsetWidth;on.classList.add('pop');
-    st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');st.classList.add('awake');clearTimeout(zT);zT=setTimeout(()=>st.classList.remove('awake'),4000);
-    mad=Math.min(100,mad+12+Math.random()*10);clickSnd();burstEl(b,14);
-    if(mad>=100){P.up++;ST.add('pavUp');mad=0;out.textContent=a[3]+' A Pavel vstal! … a šel si lehnout na gauč.'}
-    else out.textContent=a[3]+' Pavel: '+pick(RE);
-    out.classList.remove('angry');void out.offsetWidth;out.classList.add('angry');LS.set('pavel',P);render()});
-  setInterval(()=>{if(mad>0){mad=Math.max(0,mad-1);render()}},1500);render();
-})();
-
 /* ===== RODINNÝ ÚČET A SDÍLENÁ DATA (Supabase) ===== */
 (function(){
   const URL='https://fhcspcttdwspmjvrnruq.supabase.co',KEY='sb_publishable_f-hgRdAYPtFfPH-NM2QzWA_JmWwTJIE',BUCKET='fotky',DOM='nedokonceno.cz';
-  const ACC=[['ester','ester'],['michal','michal-st'],['michalml','michal-ml'],['katerina','katerina'],['terezie','terezie'],['pavel','pavel'],['babicka','babicka'],['kristianek','kristianek']];
+  const ACC=[['ester','ester'],['michal','michal-st'],['michalml','michal-ml'],['katerina','katerina'],['terezie','terezie'],['babicka','babicka'],['kristianek','kristianek']];
   const byMail=m=>{const a=ACC.find(x=>x[1]+'@'+DOM===String(m||'').toLowerCase());return a?a[0]:null};
   let S=LS.get('sbs',null),state='off',lastOk=0,lastPush=0,pushing=false,again=false,pT=null,firstDone=false;
   const snap={},snapStr={};
@@ -1165,8 +1142,9 @@ renderGraves();
   function kick(){clearTimeout(pT);pT=setTimeout(push,650)}
   SB.kick=kick;
 
-  function apply(c,v){const R=SB.reg[c];SB.applying=true;
-    try{R.set(v);localStorage.setItem('akm_'+c,JSON.stringify(R.get()))}catch(e){console.warn('sync',c,e)}finally{SB.applying=false}}
+  function apply(c,v){const R=SB.reg[c],cv=scrub(v);SB.applying=true;
+    try{R.set(cv);localStorage.setItem('akm_'+c,JSON.stringify(R.get()))}catch(e){console.warn('sync',c,e)}finally{SB.applying=false}
+    if(JSON.stringify(cv)!==JSON.stringify(v))SB.dirty.add(c)}
   async function pull(){if(!SB.me)return;const t0=Date.now();let data;
     try{data=await api('GET','/rest/v1/kv?select=key,value')}catch(e){setState(S?'err':'off');return}
     if(!SB.me||t0<lastPush||pushing)return;
@@ -1218,7 +1196,7 @@ renderGraves();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SB.me)pull()});
   addEventListener('online',()=>{if(SB.me){pull();kick()}});
 
-  if(S&&S.who&&S.r){afterLogin()}else{S=null;setState('off')}
+  if(S&&S.who&&S.r&&ACC.some(a=>a[0]===S.who)){afterLogin()}else{S=null;try{localStorage.removeItem('akm_sbs')}catch(e){}setState('off')}
 })();
 }
 </script>
